@@ -1,0 +1,87 @@
+/*******************************************************************************
+ * Copyright (C) 2026, 1C-Soft LLC and others.
+ *
+ * This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License 2.0
+ * which is available at https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ *
+ * Contributors:
+ *     1C-Soft LLC - initial API and implementation
+ *******************************************************************************/
+package com.e1e.controlflowgraph.build;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import com._1c.g5.v8.dt.bsl.model.BreakStatement;
+import com._1c.g5.v8.dt.bsl.model.ContinueStatement;
+import com._1c.g5.v8.dt.bsl.model.ForEachStatement;
+import com._1c.g5.v8.dt.bsl.model.ForStatement;
+import com._1c.g5.v8.dt.bsl.model.IfPreprocessorStatement;
+import com._1c.g5.v8.dt.bsl.model.IfStatement;
+import com._1c.g5.v8.dt.bsl.model.RaiseStatement;
+import com._1c.g5.v8.dt.bsl.model.ReturnStatement;
+import com._1c.g5.v8.dt.bsl.model.SimpleStatement;
+import com._1c.g5.v8.dt.bsl.model.Statement;
+import com._1c.g5.v8.dt.bsl.model.TryExceptStatement;
+import com._1c.g5.v8.dt.bsl.model.WhileStatement;
+import com.e1e.controlflowgraph.build.processor.BreakStatementProcessor;
+import com.e1e.controlflowgraph.build.processor.ContinueStatementProcessor;
+import com.e1e.controlflowgraph.build.processor.ForEachStatementProcessor;
+import com.e1e.controlflowgraph.build.processor.ForStatementProcessor;
+import com.e1e.controlflowgraph.build.processor.IfPreprocessorStatementProcessor;
+import com.e1e.controlflowgraph.build.processor.IfStatementProcessor;
+import com.e1e.controlflowgraph.build.processor.RaiseStatementProcessor;
+import com.e1e.controlflowgraph.build.processor.ReturnStatementProcessor;
+import com.e1e.controlflowgraph.build.processor.SimpleStatementProcessor;
+import com.e1e.controlflowgraph.build.processor.StatementProcessor;
+import com.e1e.controlflowgraph.build.processor.TryExceptStatementProcessor;
+import com.e1e.controlflowgraph.build.processor.WhileStatementProcessor;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+
+/**
+ * Registry of statement processors.
+ *
+ * @author Artem Samohvalov
+ */
+@Singleton
+public class StatementProcessorRegistryImpl
+    implements IStatementProcessorRegistry
+{
+    private final Map<Class<? extends Statement>, StatementProcessor> PROCESSORS = new HashMap<>();
+
+    @Inject
+    public StatementProcessorRegistryImpl(IfStatementProcessor ifProcessor, SimpleStatementProcessor simpleProcessor,
+        IfPreprocessorStatementProcessor ifPreprocessorProcessor, TryExceptStatementProcessor tryExceptProcessor,
+        BreakStatementProcessor breakProcessor, ReturnStatementProcessor returnProcessor,
+        RaiseStatementProcessor raiseProcessor, ContinueStatementProcessor continueProcessor,
+        ForEachStatementProcessor forEachProcessor, ForStatementProcessor forProcessor,
+        WhileStatementProcessor whileProcessor)
+    {
+        set(IfStatement.class, ifProcessor);
+        set(SimpleStatement.class, simpleProcessor);
+        set(IfPreprocessorStatement.class, ifPreprocessorProcessor);
+        set(TryExceptStatement.class, tryExceptProcessor);
+        set(BreakStatement.class, breakProcessor);
+        set(ReturnStatement.class, returnProcessor);
+        set(RaiseStatement.class, raiseProcessor);
+        set(ContinueStatement.class, continueProcessor);
+        set(ForEachStatement.class, forEachProcessor);
+        set(ForStatement.class, forProcessor);
+        set(WhileStatement.class, whileProcessor);
+    }
+
+    @Override
+    public StatementProcessor getProcessor(Class<? extends Statement> clazz)
+    {
+        return PROCESSORS.get(clazz);
+    }
+
+    private <T extends Statement> void set(Class<T> statementClass, StatementProcessor processor)
+    {
+        PROCESSORS.put(statementClass, processor);
+    }
+}
