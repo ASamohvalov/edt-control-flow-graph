@@ -24,7 +24,6 @@
   
   <modules>
     <module>com.e1e.controlflowgraph</module>
-    <module>com.e1e.controlflowgraph.ui</module>
   </modules>
   
   <build>
