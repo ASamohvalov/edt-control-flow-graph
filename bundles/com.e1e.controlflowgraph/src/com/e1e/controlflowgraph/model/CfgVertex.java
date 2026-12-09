@@ -26,6 +26,17 @@ public class CfgVertex
     private Optional<EObject> element;
     private CfgVertexType type;
 
+    public CfgVertex(CfgVertexType type, EObject element)
+    {
+        this.type = type;
+        this.element = Optional.of(element);
+    }
+
+    public CfgVertex(CfgVertexType type)
+    {
+        this.type = type;
+    }
+
     public <T extends EObject> Optional<EObject> getElement(Class<T> clazz)
     {
         if (element.isPresent() && clazz.isInstance(element.get()))

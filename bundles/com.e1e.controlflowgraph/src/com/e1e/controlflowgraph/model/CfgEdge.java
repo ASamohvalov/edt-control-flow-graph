@@ -22,9 +22,14 @@ import org.jgrapht.graph.DefaultEdge;
 public class CfgEdge
     extends DefaultEdge
 {
-    private static final long serialVersionUID = 8713237292281848374L;
+    private static final long serialVersionUID = 1L;
 
     private CfgEdgeType type;
+
+    public CfgEdge(CfgEdgeType type)
+    {
+        this.type = type;
+    }
 
     public CfgEdgeType getType()
     {

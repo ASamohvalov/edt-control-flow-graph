@@ -4,7 +4,7 @@ Bundle-Name: %pluginName
 Bundle-Vendor: %providerName
 Bundle-Version: 1.0.0.qualifier
 Bundle-SymbolicName: com.e1e.controlflowgraph;singleton:=true
-Bundle-Activator: com.e1e.controlflowgraph.internal.Activator
+Bundle-Activator: com.e1e.controlflowgraph.internal.BslPlugin
 Bundle-ActivationPolicy: lazy
 Bundle-Localization: plugin
 Require-Bundle: org.eclipse.emf.ecore;bundle-version="[2.26.0,3.0.0)",

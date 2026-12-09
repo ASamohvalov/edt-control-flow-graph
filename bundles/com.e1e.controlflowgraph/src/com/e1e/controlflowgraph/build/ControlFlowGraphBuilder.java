@@ -13,7 +13,10 @@
 package com.e1e.controlflowgraph.build;
 
 import com._1c.g5.v8.dt.bsl.model.Method;
+import com.e1e.controlflowgraph.model.CfgVertex;
+import com.e1e.controlflowgraph.model.CfgVertexType;
 import com.e1e.controlflowgraph.model.ControlFlowGraph;
+import com.google.inject.Inject;
 
 /**
  * Control flow graph builder.
@@ -22,10 +25,28 @@ import com.e1e.controlflowgraph.model.ControlFlowGraph;
  */
 public class ControlFlowGraphBuilder
 {
+    private final BlockProcessor blockProcessor;
+
+    @Inject
+    public ControlFlowGraphBuilder(BlockProcessor blockProcessor)
+    {
+        this.blockProcessor = blockProcessor;
+    }
 
     public ControlFlowGraph build(Method method)
     {
-        // TODO
-        return null;
+        ControlFlowGraph graph = new ControlFlowGraph();
+
+        CfgVertex entry = new CfgVertex(CfgVertexType.ENTRY);
+        CfgVertex exit = new CfgVertex(CfgVertexType.EXIT);
+
+        graph.setEntry(entry);
+        graph.setExit(exit);
+
+        CfgBuildContext context = new CfgBuildContext(graph);
+
+        blockProcessor.process(method, context);
+
+        return graph;
     }
 }

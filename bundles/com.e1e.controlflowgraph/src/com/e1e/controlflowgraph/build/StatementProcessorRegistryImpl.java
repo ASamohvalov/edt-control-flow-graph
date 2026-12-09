@@ -37,6 +37,7 @@ import com.e1e.controlflowgraph.build.processor.RaiseStatementProcessor;
 import com.e1e.controlflowgraph.build.processor.ReturnStatementProcessor;
 import com.e1e.controlflowgraph.build.processor.SimpleStatementProcessor;
 import com.e1e.controlflowgraph.build.processor.StatementProcessor;
+import com.e1e.controlflowgraph.build.processor.StatementProcessorImpl;
 import com.e1e.controlflowgraph.build.processor.TryExceptStatementProcessor;
 import com.e1e.controlflowgraph.build.processor.WhileStatementProcessor;
 import com.google.inject.Inject;
@@ -52,6 +53,7 @@ public class StatementProcessorRegistryImpl
     implements IStatementProcessorRegistry
 {
     private final Map<Class<? extends Statement>, StatementProcessor> PROCESSORS = new HashMap<>();
+    private final StatementProcessorImpl defaultProcessor;
 
     @Inject
     public StatementProcessorRegistryImpl(IfStatementProcessor ifProcessor, SimpleStatementProcessor simpleProcessor,
@@ -59,7 +61,7 @@ public class StatementProcessorRegistryImpl
         BreakStatementProcessor breakProcessor, ReturnStatementProcessor returnProcessor,
         RaiseStatementProcessor raiseProcessor, ContinueStatementProcessor continueProcessor,
         ForEachStatementProcessor forEachProcessor, ForStatementProcessor forProcessor,
-        WhileStatementProcessor whileProcessor)
+        WhileStatementProcessor whileProcessor, StatementProcessorImpl statementProcessorImpl)
     {
         set(IfStatement.class, ifProcessor);
         set(SimpleStatement.class, simpleProcessor);
@@ -72,12 +74,21 @@ public class StatementProcessorRegistryImpl
         set(ForEachStatement.class, forEachProcessor);
         set(ForStatement.class, forProcessor);
         set(WhileStatement.class, whileProcessor);
+
+        defaultProcessor = statementProcessorImpl;
     }
 
+    /**
+     * Gets the processor.
+     *
+     * @param clazz the clazz extedns Statement
+     * @return the processor, neaver be {@code null}
+     */
     @Override
     public StatementProcessor getProcessor(Class<? extends Statement> clazz)
     {
-        return PROCESSORS.get(clazz);
+        StatementProcessor processor = PROCESSORS.get(clazz);
+        return processor == null ? defaultProcessor : processor;
     }
 
     private <T extends Statement> void set(Class<T> statementClass, StatementProcessor processor)

@@ -13,6 +13,7 @@
 package com.e1e.controlflowgraph.build.processor;
 
 import com._1c.g5.v8.dt.bsl.model.Statement;
+import com.e1e.controlflowgraph.build.CfgBuildContext;
 
 /**
  * Base statement processor used when building a control flow graph.
@@ -25,6 +26,7 @@ public interface StatementProcessor
      * Processes the statement.
      *
      * @param statement the statement to process, cannot be {@code null}
+     * @param context the build context, cannot be {@code null}
      */
-    void process(Statement statement);
+    void process(Statement statement, CfgBuildContext context);
 }

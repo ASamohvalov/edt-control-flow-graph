@@ -12,10 +12,13 @@
  *******************************************************************************/
 package com.e1e.controlflowgraph.model;
 
+import java.util.Optional;
 import java.util.function.Supplier;
 
+import org.eclipse.emf.ecore.EObject;
 import org.jgrapht.graph.DirectedMultigraph;
 
+// TODO: Auto-generated Javadoc
 /**
  * Control flow graph.
  *
@@ -24,15 +27,136 @@ import org.jgrapht.graph.DirectedMultigraph;
 public class ControlFlowGraph
     extends DirectedMultigraph<CfgVertex, CfgEdge>
 {
-    private static final long serialVersionUID = -463549544931511305L;
+    private static final long serialVersionUID = 1L;
 
-    public ControlFlowGraph(Class<? extends CfgEdge> edgeClass)
+    private CfgVertex entry;
+    private CfgVertex exit;
+
+    /**
+     * Instantiates a new control flow graph.
+     *
+     * @param edgeClass the edge class, cannot be {@code null}
+     */
+    public ControlFlowGraph()
     {
-        super(edgeClass);
+        super(CfgEdge.class);
     }
 
+    /**
+     * Instantiates a new control flow graph.
+     *
+     * @param vertexSupplier the vertex supplier, can be {@code null}
+     * @param edgeSupplier the edge supplier, can be {@code null}
+     * @param weighted the weighted
+     */
     public ControlFlowGraph(Supplier<CfgVertex> vertexSupplier, Supplier<CfgEdge> edgeSupplier, boolean weighted)
     {
         super(vertexSupplier, edgeSupplier, weighted);
+    }
+
+    /**
+     * Gets the vertex.
+     *
+     * @param element the element, can be {@code null}
+     * @return the vertex
+     */
+    public Optional<CfgVertex> getVertex(EObject element)
+    {
+        if (element == null)
+        {
+            return Optional.empty();
+        }
+        return vertexSet().stream().filter(vertex -> vertex.getElement().orElse(null) == element).findFirst();
+    }
+
+    /**
+     * Gets the entry.
+     *
+     * @return the entry
+     */
+    public CfgVertex getEntry()
+    {
+        return entry;
+    }
+
+    /**
+     * Sets the entry.
+     *
+     * @param entry the new entry, cannot be {@code null}
+     */
+    public void setEntry(CfgVertex entry)
+    {
+        this.entry = entry;
+    }
+
+    /**
+     * Gets the exit.
+     *
+     * @return the exit
+     */
+    public CfgVertex getExit()
+    {
+        return exit;
+    }
+
+    /**
+     * Sets the exit.
+     *
+     * @param exit the new exit, cannot be {@code null}
+     */
+    public void setExit(CfgVertex exit)
+    {
+        this.exit = exit;
+    }
+
+    /**
+     * Adds the element vertex.
+     *
+     * @param element the element, cannot be {@code null}
+     * @return the cfg vertex
+     */
+    public CfgVertex addElementVertex(EObject element)
+    {
+        return addElementVertex(element, CfgVertexType.AST_ELEMENT);
+    }
+
+    /**
+     * Adds the element vertex.
+     *
+     * @param element the element, cannot be {@code null}
+     * @param type the type, cannot be {@code null}
+     * @return the cfg vertex
+     */
+    public CfgVertex addElementVertex(EObject element, CfgVertexType type)
+    {
+        CfgVertex vertex = new CfgVertex(type, element);
+        addVertex(vertex);
+        return vertex;
+    }
+
+    /**
+     * Adds the direct edge.
+     *
+     * @param source the source, cannot be {@code null}
+     * @param target the target, cannot be {@code null}
+     * @return the cfg edge
+     */
+    public CfgEdge addEdge(CfgVertex source, CfgVertex target)
+    {
+        return addEdge(source, target, CfgEdgeType.DIRECT);
+    }
+
+    /**
+     * Adds the direct edge.
+     *
+     * @param source the source, cannot be {@code null}
+     * @param target the target, cannot be {@code null}
+     * @return the cfg edge
+     */
+    public CfgEdge addEdge(CfgVertex source, CfgVertex target, CfgEdgeType type)
+    {
+        CfgEdge edge = new CfgEdge(type);
+        addEdge(source, target, edge);
+        return edge;
     }
 }

@@ -16,22 +16,20 @@ import java.util.Collection;
 
 import com._1c.g5.v8.dt.bsl.model.Method;
 import com._1c.g5.v8.dt.bsl.model.Statement;
+import com.e1e.controlflowgraph.build.processor.StatementProcessor;
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
 
 /**
  * The Class BlockProcessor.
  *
  * @author Artem Samohvalov
  */
+@Singleton
 public class BlockProcessor
 {
     private final IStatementProcessorRegistry registry;
 
-    /**
-     * Constructor.
-     *
-     * @param registry the statement processor registry, cannot be {@code null}
-     */
     @Inject
     public BlockProcessor(IStatementProcessorRegistry registry)
     {
@@ -43,12 +41,12 @@ public class BlockProcessor
      *
      * @param method the method, can be {@code null}
      */
-    void process(Method method)
+    void process(Method method, CfgBuildContext context)
     {
         if (method == null)
             return;
 
-        process(method.allStatements());
+        process(method.allStatements(), context);
     }
 
     /**
@@ -56,8 +54,12 @@ public class BlockProcessor
      *
      * @param statements the statements, cannot be {@code null}
      */
-    void process(Collection<Statement> statements)
+    void process(Collection<Statement> statements, CfgBuildContext context)
     {
-
+        for (Statement statement : statements)
+        {
+            StatementProcessor statementProcessor = registry.getProcessor(statement.getClass());
+            statementProcessor.process(statement, context);
+        }
     }
 }
