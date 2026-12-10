@@ -14,8 +14,6 @@ package com.e1e.controlflowgraph.build.processor;
 
 import com._1c.g5.v8.dt.bsl.model.Statement;
 import com.e1e.controlflowgraph.build.CfgBuildContext;
-import com.e1e.controlflowgraph.model.CfgVertex;
-import com.e1e.controlflowgraph.model.ControlFlowGraph;
 
 /**
  * 
@@ -28,16 +26,6 @@ public class StatementProcessorImpl
     @Override
     public void process(Statement statement, CfgBuildContext context)
     {
-        ControlFlowGraph cfg = context.getControlFlowGraph();
-
-        CfgVertex current = context.getCurrentVertex();
-        CfgVertex next = cfg.addElementVertex(statement);
-
-        if (current != null)
-        {
-            cfg.addEdge(current, next);
-        }
-
-        context.setCurrentVertex(next);
+        context.addVertex(statement);
     }
 }

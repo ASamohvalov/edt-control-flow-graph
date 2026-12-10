@@ -3,11 +3,20 @@ Bundle-ManifestVersion: 2
 Bundle-Name: %pluginName
 Bundle-Vendor: %providerName
 Bundle-Version: 1.0.0.qualifier
-Import-Package: com._1c.g5.v8.dt.core.platform;version="[13.0.0,14.0.0)",
+Import-Package: com._1c.g5.v8.bm.core;version="[9.3.0,10.0.0)",
+ com._1c.g5.v8.dt.bsl.model;version="[6.0.0,7.0.0)",
+ com._1c.g5.v8.dt.core.platform;version="[13.0.0,14.0.0)",
+ com._1c.g5.v8.dt.metadata.mdclass;version="[12.0.0,13.0.0)",
+ com._1c.g5.v8.dt.testing;version="[3.1.0,4.0.0)",
  com._1c.g5.v8.dt.validation.marker;version="[9.0.0,10.0.0)",
  com.e1c.g5.v8.dt.check.components;version="[2.2.0,3.0.0)",
  com.e1c.g5.v8.dt.testing.check;version="[1.0.0,2.0.0)",
- com.e1e.controlflowgraph;version="[1.0.0,2.0.0)"
+ com.e1e.controlflowgraph;version="[1.0.0,2.0.0)",
+ com.e1e.controlflowgraph.build;version="[1.0.0,2.0.0)",
+ com.e1e.controlflowgraph.build.processor;version="[1.0.0,2.0.0)",
+ com.e1e.controlflowgraph.internal;version="[1.0.0,2.0.0)",
+ com.e1e.controlflowgraph.model;version="[1.0.0,2.0.0)",
+ com.google.inject
 Bundle-SymbolicName: com.e1e.controlflowgraph.itests;singleton:=true
 Bundle-ActivationPolicy: lazy
 Bundle-Localization: plugin

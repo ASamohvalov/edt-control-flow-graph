@@ -29,5 +29,7 @@ public class RaiseStatementProcessor
     public void process(Statement statement, CfgBuildContext context)
     {
         // TODO: реализовать обработку
+        context.addVertex(statement);
+
     }
 }

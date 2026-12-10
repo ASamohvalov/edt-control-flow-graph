@@ -37,15 +37,16 @@ public class ControlFlowGraphBuilder
     {
         ControlFlowGraph graph = new ControlFlowGraph();
 
-        CfgVertex entry = new CfgVertex(CfgVertexType.ENTRY);
-        CfgVertex exit = new CfgVertex(CfgVertexType.EXIT);
+        CfgBuildContext context = new CfgBuildContext(graph, blockProcessor);
+
+        CfgVertex entry = context.addEmptyVertex(CfgVertexType.ENTRY);
+
+        blockProcessor.process(method, context);
+
+        CfgVertex exit = context.addEmptyVertex(CfgVertexType.EXIT);
 
         graph.setEntry(entry);
         graph.setExit(exit);
-
-        CfgBuildContext context = new CfgBuildContext(graph);
-
-        blockProcessor.process(method, context);
 
         return graph;
     }

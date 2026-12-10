@@ -12,8 +12,12 @@
  *******************************************************************************/
 package com.e1e.controlflowgraph.build.processor;
 
+import com._1c.g5.v8.dt.bsl.model.Conditional;
+import com._1c.g5.v8.dt.bsl.model.IfStatement;
 import com._1c.g5.v8.dt.bsl.model.Statement;
 import com.e1e.controlflowgraph.build.CfgBuildContext;
+import com.e1e.controlflowgraph.model.CfgEdgeType;
+import com.e1e.controlflowgraph.model.CfgVertex;
 import com.google.inject.Singleton;
 
 /**
@@ -28,7 +32,40 @@ public class IfStatementProcessor
     @Override
     public void process(Statement statement, CfgBuildContext context)
     {
-        // TODO Auto-generated method stub
+        IfStatement ifStatement = (IfStatement)statement;
+
+        CfgBuildContext exitContext = context.fork();
+        CfgBuildContext falsePath = processConditional(ifStatement.getIfPart(), context, exitContext);
+
+        for (Conditional elsif : ifStatement.getElsIfParts())
+        {
+            falsePath = processConditional(elsif, falsePath, exitContext);
+        }
+
+        if (!ifStatement.getElseStatements().isEmpty())
+        {
+            falsePath.getBlockProcessor().process(ifStatement.getElseStatements(), falsePath);
+        }
+
+        exitContext.mergeFrom(falsePath);
+        context.clearFlow();
+        context.mergeFrom(exitContext);
     }
 
+    private CfgBuildContext processConditional(Conditional conditional, CfgBuildContext conditionalPath,
+        CfgBuildContext exitPath)
+    {
+        CfgVertex conditionalVertex = conditionalPath.addVertex(conditional);
+
+        CfgBuildContext truePath = conditionalPath.fork();
+        truePath.addPendingEdge(conditionalVertex, CfgEdgeType.TRUE_BRANCH);
+
+        truePath.getBlockProcessor().process(conditional.getStatements(), truePath);
+        exitPath.mergeFrom(truePath);
+
+        CfgBuildContext falsePath = conditionalPath.fork();
+        falsePath.addPendingEdge(conditionalVertex, CfgEdgeType.FALSE_BRANCH);
+
+        return falsePath;
+    }
 }

@@ -29,5 +29,7 @@ public class ForEachStatementProcessor
     public void process(Statement statement, CfgBuildContext context)
     {
         // TODO: реализовать обработку
+        context.addVertex(statement);
+
     }
 }

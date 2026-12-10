@@ -18,7 +18,6 @@ import java.util.function.Supplier;
 import org.eclipse.emf.ecore.EObject;
 import org.jgrapht.graph.DirectedMultigraph;
 
-// TODO: Auto-generated Javadoc
 /**
  * Control flow graph.
  *
@@ -130,6 +129,20 @@ public class ControlFlowGraph
     public CfgVertex addElementVertex(EObject element, CfgVertexType type)
     {
         CfgVertex vertex = new CfgVertex(type, element);
+        addVertex(vertex);
+        return vertex;
+    }
+
+    /**
+     * Adds the element vertex.
+     *
+     * @param element the element, cannot be {@code null}
+     * @param type the type, cannot be {@code null}
+     * @return the cfg vertex
+     */
+    public CfgVertex addEmptyElementVertex(CfgVertexType type)
+    {
+        CfgVertex vertex = new CfgVertex(type);
         addVertex(vertex);
         return vertex;
     }

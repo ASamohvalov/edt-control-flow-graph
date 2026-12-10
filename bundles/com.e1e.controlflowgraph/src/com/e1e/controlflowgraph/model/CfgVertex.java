@@ -35,6 +35,7 @@ public class CfgVertex
     public CfgVertex(CfgVertexType type)
     {
         this.type = type;
+        element = Optional.empty();
     }
 
     public <T extends EObject> Optional<EObject> getElement(Class<T> clazz)

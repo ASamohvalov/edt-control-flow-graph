@@ -14,6 +14,7 @@ package com.e1e.controlflowgraph.build;
 
 import java.util.Collection;
 
+import com._1c.g5.v8.dt.bsl.model.EmptyStatement;
 import com._1c.g5.v8.dt.bsl.model.Method;
 import com._1c.g5.v8.dt.bsl.model.Statement;
 import com.e1e.controlflowgraph.build.processor.StatementProcessor;
@@ -41,7 +42,7 @@ public class BlockProcessor
      *
      * @param method the method, can be {@code null}
      */
-    void process(Method method, CfgBuildContext context)
+    public void process(Method method, CfgBuildContext context)
     {
         if (method == null)
             return;
@@ -54,10 +55,13 @@ public class BlockProcessor
      *
      * @param statements the statements, cannot be {@code null}
      */
-    void process(Collection<Statement> statements, CfgBuildContext context)
+    public void process(Collection<Statement> statements, CfgBuildContext context)
     {
         for (Statement statement : statements)
         {
+            if (statement instanceof EmptyStatement)
+                continue;
+
             StatementProcessor statementProcessor = registry.getProcessor(statement.getClass());
             statementProcessor.process(statement, context);
         }
