@@ -11,3 +11,13 @@ target/
 */reports
 #Mac-specific directory that no other operating system needs.
 .DS_Store
+#Tycho local bundle pool (wrapped jars)
+.m2/
+#Java leftovers
+*.class
+*.log
+hs_err_pid*
+#Maven release leftovers
+pom.xml.versionsBackup
+release.properties
+dependency-reduced-pom.xml
