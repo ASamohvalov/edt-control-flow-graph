@@ -25,15 +25,11 @@ import com._1c.g5.v8.dt.bsl.model.Conditional;
 import com._1c.g5.v8.dt.bsl.model.IfStatement;
 import com._1c.g5.v8.dt.bsl.model.Method;
 import com._1c.g5.v8.dt.bsl.model.Statement;
-import com.e1e.controlflowgraph.build.ControlFlowGraphBuilder;
 import com.e1e.controlflowgraph.build.processor.IfStatementProcessor;
-import com.e1e.controlflowgraph.internal.CfgModule;
-import com.e1e.controlflowgraph.itests.internal.AbstractSingleModuleTestBase;
+import com.e1e.controlflowgraph.itests.internal.AbstractCfgBuildTest;
 import com.e1e.controlflowgraph.model.CfgEdgeType;
 import com.e1e.controlflowgraph.model.CfgVertex;
 import com.e1e.controlflowgraph.model.ControlFlowGraph;
-import com.google.inject.Guice;
-import com.google.inject.Injector;
 
 /**
  * The test for {@link IfStatementProcessor}
@@ -42,18 +38,8 @@ import com.google.inject.Injector;
  */
 
 public class IfStatementProcessorTest
-    extends AbstractSingleModuleTestBase
+    extends AbstractCfgBuildTest
 {
-    private final ControlFlowGraphBuilder controlFlowGraphBuilder;
-
-    public IfStatementProcessorTest()
-    {
-        Injector injector = Guice.createInjector(new CfgModule());
-        controlFlowGraphBuilder = injector.getInstance(ControlFlowGraphBuilder.class);
-
-        super();
-    }
-
     @Test
     public void testIf() throws CoreException, IOException
     {
@@ -579,12 +565,5 @@ public class IfStatementProcessorTest
 
         assertEdge(cfg, thenVertex, afterIfVertex, CfgEdgeType.DIRECT);
         assertEdge(cfg, elseVertex, afterIfVertex, CfgEdgeType.DIRECT);
-    }
-
-    private void assertEdge(ControlFlowGraph cfg, CfgVertex source, CfgVertex target, CfgEdgeType expectedType)
-    {
-        boolean found = cfg.getAllEdges(source, target).stream().anyMatch(edge -> edge.getType() == expectedType);
-
-        assertTrue("Expected edge " + expectedType + " from " + source + " to " + target, found);
     }
 }

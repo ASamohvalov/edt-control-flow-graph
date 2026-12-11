@@ -117,6 +117,21 @@ public class CfgBuildContext
         pendingEdges.clear();
     }
 
+    public void connectLoopBack(CfgVertex loopVertex)
+    {
+        for (CfgVertex current : currentVertices)
+        {
+            controlFlowGraph.addEdge(current, loopVertex, CfgEdgeType.JUMP);
+        }
+
+        for (PendingEdge pending : pendingEdges)
+        {
+            controlFlowGraph.addEdge(pending.source(), loopVertex, pending.type());
+        }
+
+        clearFlow();
+    }
+
     public record PendingEdge(CfgVertex source, CfgEdgeType type)
     {
     }

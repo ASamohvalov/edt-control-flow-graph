@@ -13,68 +13,50 @@
 package com.e1e.controlflowgraph.itests.build.processor;
 
 import java.io.IOException;
+import java.util.List;
 
 import org.eclipse.core.runtime.CoreException;
-import org.junit.Ignore;
 import org.junit.Test;
 
-import com._1c.g5.v8.dt.bsl.model.Module;
-import com.e1e.controlflowgraph.itests.internal.AbstractSingleModuleTestBase;
+import com._1c.g5.v8.dt.bsl.model.Method;
+import com.e1e.controlflowgraph.build.processor.StatementProcessorImpl;
+import com.e1e.controlflowgraph.itests.internal.AbstractCfgBuildTest;
+import com.e1e.controlflowgraph.model.CfgEdgeType;
 import com.e1e.controlflowgraph.model.ControlFlowGraph;
 
 /**
+ * The test for {@link StatementProcessorImpl}
  * 
  * @author Artem Samohvalov
  */
 public class StatementProcessorImplTest
-    extends AbstractSingleModuleTestBase
+    extends AbstractCfgBuildTest
 {
 
-    @Ignore
     @Test
     public void testProcess() throws CoreException, IOException
     {
         String bsl = """
-            Variable = 1;
+            A = 1;
+            B = 2;
 
-            If Variable > 0 Then
-            Variable = 2;
-            ElsIf Variable < 0 Then
-                Variable = 3;
-            Else
-                Variable = 4;
-            EndIf;
-
-            While Variable > 0 Do
-                Variable = Variable - 1;
-                If Variable = 2 Then
-                    Continue;
-                EndIf;
-                If Variable = 1 Then
-                    Break;
-                EndIf;
-            EndDo;
-
-            For Counter = 1 To 10 Do
-                Variable = Variable + Counter;
-            EndDo;
-
-            For Each Item In Array Do
-                Variable = Variable + 1;
-            EndDo;
-
-            Try
-                Variable = 1 / 0;
-            Except
-                Raise;
-            EndTry;
-
-            Return;
+            B = A + 1;
+            A = B + 2;
             """;
 
         loadProcedureCode(bsl);
 
-        Module module = getModule();
-        ControlFlowGraph graph = new ControlFlowGraph();
+        Method method = getCommonMethod().get();
+        ControlFlowGraph cfg = controlFlowGraphBuilder.build(method);
+
+        // @formatter:off
+        GraphMap graphMap = new GraphMap(0, 3, List.of(
+            new GraphView(0, 1, CfgEdgeType.DIRECT),
+            new GraphView(1, 2, CfgEdgeType.DIRECT),
+            new GraphView(2, 3, CfgEdgeType.DIRECT)
+        ));
+        // @formatter:on
+
+        assertGraphView(cfg, method, graphMap);
     }
 }

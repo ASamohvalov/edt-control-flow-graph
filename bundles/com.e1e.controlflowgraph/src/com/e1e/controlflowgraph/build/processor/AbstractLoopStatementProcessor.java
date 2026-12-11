@@ -12,6 +12,11 @@
  *******************************************************************************/
 package com.e1e.controlflowgraph.build.processor;
 
+import com._1c.g5.v8.dt.bsl.model.LoopStatement;
+import com.e1e.controlflowgraph.build.CfgBuildContext;
+import com.e1e.controlflowgraph.model.CfgEdgeType;
+import com.e1e.controlflowgraph.model.CfgVertex;
+
 /**
  * 
  * @author Artem Samohvalov
@@ -19,5 +24,18 @@ package com.e1e.controlflowgraph.build.processor;
 public abstract class AbstractLoopStatementProcessor
     implements StatementProcessor
 {
+    protected void processLoop(LoopStatement loopStatement, CfgBuildContext context)
+    {
+        CfgVertex whileVertex = context.addVertex(loopStatement);
 
+        CfgBuildContext truePath = context.fork();
+        truePath.addPendingEdge(whileVertex, CfgEdgeType.TRUE_BRANCH);
+
+        context.getBlockProcessor().process(loopStatement.getStatements(), truePath);
+
+        truePath.connectLoopBack(whileVertex);
+
+        context.clearFlow();
+        context.addPendingEdge(whileVertex, CfgEdgeType.FALSE_BRANCH);
+    }
 }

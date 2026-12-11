@@ -38,13 +38,9 @@ public class CfgVertex
         element = Optional.empty();
     }
 
-    public <T extends EObject> Optional<EObject> getElement(Class<T> clazz)
+    public <T extends EObject> Optional<T> getElement(Class<T> clazz)
     {
-        if (element.isPresent() && clazz.isInstance(element.get()))
-        {
-            return Optional.of(element.get());
-        }
-        return Optional.empty();
+        return element.filter(clazz::isInstance).map(clazz::cast);
     }
 
     public Optional<EObject> getElement()

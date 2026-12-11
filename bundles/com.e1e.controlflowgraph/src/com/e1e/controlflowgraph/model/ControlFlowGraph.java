@@ -16,7 +16,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 import org.eclipse.emf.ecore.EObject;
-import org.jgrapht.graph.DirectedMultigraph;
+import org.jgrapht.graph.DirectedPseudograph;
 
 /**
  * Control flow graph.
@@ -24,7 +24,7 @@ import org.jgrapht.graph.DirectedMultigraph;
  * @author Artem Samohvalov
  */
 public class ControlFlowGraph
-    extends DirectedMultigraph<CfgVertex, CfgEdge>
+    extends DirectedPseudograph<CfgVertex, CfgEdge>
 {
     private static final long serialVersionUID = 1L;
 
