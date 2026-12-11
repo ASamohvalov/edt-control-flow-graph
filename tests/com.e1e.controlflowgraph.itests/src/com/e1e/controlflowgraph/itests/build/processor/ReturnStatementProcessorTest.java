@@ -10,22 +10,23 @@
  * Contributors:
  *     1C-Soft LLC - initial API and implementation
  *******************************************************************************/
-package com.e1e.controlflowgraph.itests.build;
+package com.e1e.controlflowgraph.itests.build.processor;
+
+import static org.junit.Assert.*;
 
 import org.junit.Test;
-
-import com.e1c.g5.v8.dt.testing.check.CheckTestBase;
 
 /**
  * 
  * @author Artem Samohvalov
  */
-public class PositiveTest
-    extends CheckTestBase
+public class ReturnStatementProcessorTest
 {
+
     @Test
     public void test()
     {
-
+        fail("Not yet implemented");
     }
+
 }

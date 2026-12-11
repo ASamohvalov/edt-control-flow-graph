@@ -21,6 +21,7 @@ import java.util.Optional;
 import org.eclipse.emf.ecore.EObject;
 
 import com._1c.g5.v8.dt.bsl.model.IfStatement;
+import com._1c.g5.v8.dt.bsl.model.LoopStatement;
 import com._1c.g5.v8.dt.bsl.model.Method;
 import com._1c.g5.v8.dt.bsl.model.Statement;
 import com.e1e.controlflowgraph.build.ControlFlowGraphBuilder;
@@ -104,5 +105,10 @@ public abstract class AbstractCfgBuildTest
         boolean found = cfg.getAllEdges(source, target).stream().anyMatch(edge -> edge.getType() == type);
         assertFalse("Expected no edge " + type.name() + " from " + source.getElement().toString() + " to "
             + target.getElement().toString(), found);
+    }
+
+    protected <T extends LoopStatement> List<Statement> getLoopStatements(CfgVertex vertex)
+    {
+        return vertex.getElement(LoopStatement.class).get().getStatements();
     }
 }

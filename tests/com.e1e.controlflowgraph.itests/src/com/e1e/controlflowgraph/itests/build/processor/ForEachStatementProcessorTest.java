@@ -42,7 +42,7 @@ public class ForEachStatementProcessorTest
         String bsl = """
             For Each Item In Array Do
                 A = 1;
-            EndDo
+            EndDo;
             """;
 
         loadProcedureCode(bsl);
@@ -65,7 +65,7 @@ public class ForEachStatementProcessorTest
     {
         String bsl = """
             For Each Item In Array Do
-            EndDo
+            EndDo;
             """;
 
         loadProcedureCode(bsl);
@@ -87,7 +87,7 @@ public class ForEachStatementProcessorTest
             For Each Item In Array Do
                 A = 1;
                 A = 2;
-            EndDo
+            EndDo;
             A = 3;
             """;
 
@@ -116,8 +116,8 @@ public class ForEachStatementProcessorTest
             For Counter = 1 To 10 Do
                 For Each Item In Array Do
                     A = 1;
-                EndDo
-            EndDo
+                EndDo;
+            EndDo;
             """;
 
         loadProcedureCode(bsl);

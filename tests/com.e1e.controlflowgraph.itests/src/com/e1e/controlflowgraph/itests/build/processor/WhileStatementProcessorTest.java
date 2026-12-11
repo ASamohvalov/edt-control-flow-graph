@@ -43,7 +43,7 @@ public class WhileStatementProcessorTest
         String bsl = """
             While True Do
                 A = 1;
-            EndDo
+            EndDo;
             """;
 
         loadProcedureCode(bsl);
@@ -66,7 +66,7 @@ public class WhileStatementProcessorTest
     {
         String bsl = """
             While True Do
-            EndDo
+            EndDo;
             """;
 
         loadProcedureCode(bsl);
@@ -88,7 +88,7 @@ public class WhileStatementProcessorTest
             While True Do
                 If True Then
                 Endif;
-            EndDo
+            EndDo;
             """;
 
         loadProcedureCode(bsl);
@@ -116,9 +116,9 @@ public class WhileStatementProcessorTest
                     A = 1;
                     While True Do
                         A = 2;
-                    EndDo
-                EndDo
-            EndDo
+                    EndDo;
+                EndDo;
+            EndDo;
             """;
 
         loadProcedureCode(bsl);
@@ -152,7 +152,7 @@ public class WhileStatementProcessorTest
                 A = 1;
                 A = 2;
                 A = 3;
-            EndDo
+            EndDo;
             A = 4;
             """;
 
@@ -189,7 +189,7 @@ public class WhileStatementProcessorTest
                 Else
                     A = 2;
                 EndIf;
-            EndDo
+            EndDo;
             A = 3;
             """;
 
@@ -224,10 +224,10 @@ public class WhileStatementProcessorTest
             If True Then
                 While True Do
                     A = 1;
-                EndDo
+                EndDo;
             Else
                 A = 2;
-            EndIf
+            EndIf;
             A = 3;
             """;
 

@@ -44,7 +44,7 @@ import com.e1c.g5.v8.dt.testing.check.CheckTestBase;
  * 
  * @author Artem Samohvalov
  */
-public class AbstractSingleModuleTestBase
+public abstract class AbstractSingleModuleTestBase
     extends CheckTestBase
 {
     private static final String PROJECT_NAME = "CommonModule";

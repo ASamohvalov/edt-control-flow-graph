@@ -12,7 +12,9 @@
  *******************************************************************************/
 package com.e1e.controlflowgraph.build;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -35,6 +37,7 @@ public class CfgBuildContext
 
     private final Set<CfgVertex> currentVertices = new LinkedHashSet<>();
     private final List<PendingEdge> pendingEdges = new ArrayList<>();
+    private final Deque<CfgBuildLoopContext> loopContexts = new ArrayDeque<>();
 
     public CfgBuildContext(ControlFlowGraph controlFlowGraph, BlockProcessor blockProcessor)
     {
@@ -102,7 +105,11 @@ public class CfgBuildContext
 
     public CfgBuildContext fork()
     {
-        return new CfgBuildContext(controlFlowGraph, blockProcessor);
+        CfgBuildContext fork = new CfgBuildContext(controlFlowGraph, blockProcessor);
+
+        fork.loopContexts.addAll(loopContexts);
+
+        return fork;
     }
 
     public void mergeFrom(CfgBuildContext other)
@@ -130,6 +137,21 @@ public class CfgBuildContext
         }
 
         clearFlow();
+    }
+
+    public CfgBuildLoopContext getCurrentLoopContext()
+    {
+        return loopContexts.peek();
+    }
+
+    public void pushLoopContext(CfgBuildLoopContext loopContext)
+    {
+        loopContexts.push(loopContext);
+    }
+
+    public void popLoopContext()
+    {
+        loopContexts.pop();
     }
 
     public record PendingEdge(CfgVertex source, CfgEdgeType type)

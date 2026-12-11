@@ -42,7 +42,7 @@ public class ForStatementProcessorTest
         String bsl = """
             For Counter = 1 To 10 Do
                 A = 1;
-            EndDo
+            EndDo;
             """;
 
         loadProcedureCode(bsl);
@@ -65,7 +65,7 @@ public class ForStatementProcessorTest
     {
         String bsl = """
             For Counter = 1 To 10 Do
-            EndDo
+            EndDo;
             """;
 
         loadProcedureCode(bsl);
@@ -88,7 +88,7 @@ public class ForStatementProcessorTest
                 A = 1;
                 A = 2;
                 A = 3;
-            EndDo
+            EndDo;
             A = 4;
             """;
 
@@ -122,8 +122,8 @@ public class ForStatementProcessorTest
             For Counter = 1 To 10 Do
                 For Inner = 1 To 3 Do
                     A = 1;
-                EndDo
-            EndDo
+                EndDo;
+            EndDo;
             """;
 
         loadProcedureCode(bsl);

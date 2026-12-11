@@ -14,6 +14,7 @@ package com.e1e.controlflowgraph.build.processor;
 
 import com._1c.g5.v8.dt.bsl.model.LoopStatement;
 import com.e1e.controlflowgraph.build.CfgBuildContext;
+import com.e1e.controlflowgraph.build.CfgBuildLoopContext;
 import com.e1e.controlflowgraph.model.CfgEdgeType;
 import com.e1e.controlflowgraph.model.CfgVertex;
 
@@ -26,16 +27,25 @@ public abstract class AbstractLoopStatementProcessor
 {
     protected void processLoop(LoopStatement loopStatement, CfgBuildContext context)
     {
-        CfgVertex whileVertex = context.addVertex(loopStatement);
-
+        CfgVertex loopVertex = context.addVertex(loopStatement);
         CfgBuildContext truePath = context.fork();
-        truePath.addPendingEdge(whileVertex, CfgEdgeType.TRUE_BRANCH);
+
+        CfgBuildLoopContext loopContext = new CfgBuildLoopContext(loopVertex);
+        truePath.pushLoopContext(loopContext);
+
+        truePath.addPendingEdge(loopVertex, CfgEdgeType.TRUE_BRANCH);
 
         context.getBlockProcessor().process(loopStatement.getStatements(), truePath);
 
-        truePath.connectLoopBack(whileVertex);
+        truePath.connectLoopBack(loopVertex);
+        truePath.popLoopContext();
 
         context.clearFlow();
-        context.addPendingEdge(whileVertex, CfgEdgeType.FALSE_BRANCH);
+        context.addPendingEdge(loopVertex, CfgEdgeType.FALSE_BRANCH);
+
+        for (CfgVertex breakSource : loopContext.getBreakSources())
+        {
+            context.addPendingEdge(breakSource, CfgEdgeType.JUMP);
+        }
     }
 }
