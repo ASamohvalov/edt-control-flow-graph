@@ -12,40 +12,52 @@
  *******************************************************************************/
 package com.e1e.controlflowgraph.build.processor;
 
+import java.util.List;
+
 import com._1c.g5.v8.dt.bsl.model.LoopStatement;
-import com.e1e.controlflowgraph.build.CfgBuildContext;
-import com.e1e.controlflowgraph.build.CfgBuildLoopContext;
+import com.e1e.controlflowgraph.build.BlockProcessor;
+import com.e1e.controlflowgraph.build.context.CfgBuildContext;
+import com.e1e.controlflowgraph.build.context.CfgBuildLoopContext;
 import com.e1e.controlflowgraph.model.CfgEdgeType;
 import com.e1e.controlflowgraph.model.CfgVertex;
+import com.google.inject.Provider;
 
 /**
+ * The abstract processor for LoopStatament
  * 
  * @author Artem Samohvalov
  */
 public abstract class AbstractLoopStatementProcessor
     implements StatementProcessor
 {
+    private final Provider<BlockProcessor> blockProcessor;
+
+    public AbstractLoopStatementProcessor(Provider<BlockProcessor> blockProcessor)
+    {
+        this.blockProcessor = blockProcessor;
+    }
+
     protected void processLoop(LoopStatement loopStatement, CfgBuildContext context)
     {
         CfgVertex loopVertex = context.addVertex(loopStatement);
         CfgBuildContext truePath = context.fork();
 
-        CfgBuildLoopContext loopContext = new CfgBuildLoopContext(loopVertex);
-        truePath.pushLoopContext(loopContext);
+        CfgBuildLoopContext loops = context.getLoopContext();
+        loops.enter(loopVertex);
 
-        truePath.addPendingEdge(loopVertex, CfgEdgeType.TRUE_BRANCH);
+        truePath.getFrontier().addPendingEdge(loopVertex, CfgEdgeType.TRUE_BRANCH);
 
-        context.getBlockProcessor().process(loopStatement.getStatements(), truePath);
+        blockProcessor.get().process(loopStatement.getStatements(), truePath);
 
-        truePath.connectLoopBack(loopVertex);
-        truePath.popLoopContext();
+        truePath.getFrontier().connectTo(loopVertex, CfgEdgeType.JUMP); // connect last vertex with loop start
+        List<CfgVertex> breakSources = loops.exit();
 
-        context.clearFlow();
-        context.addPendingEdge(loopVertex, CfgEdgeType.FALSE_BRANCH);
+        context.getFrontier().clearFlow();
+        context.getFrontier().addPendingEdge(loopVertex, CfgEdgeType.FALSE_BRANCH);
 
-        for (CfgVertex breakSource : loopContext.getBreakSources())
+        for (CfgVertex breakSource : breakSources)
         {
-            context.addPendingEdge(breakSource, CfgEdgeType.JUMP);
+            context.getFrontier().addPendingEdge(breakSource, CfgEdgeType.JUMP);
         }
     }
 }

@@ -13,7 +13,7 @@
 package com.e1e.controlflowgraph.build.processor;
 
 import com._1c.g5.v8.dt.bsl.model.Statement;
-import com.e1e.controlflowgraph.build.CfgBuildContext;
+import com.e1e.controlflowgraph.build.context.CfgBuildContext;
 import com.google.inject.Singleton;
 
 /**

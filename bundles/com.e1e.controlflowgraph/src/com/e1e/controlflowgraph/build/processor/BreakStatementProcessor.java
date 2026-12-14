@@ -13,8 +13,7 @@
 package com.e1e.controlflowgraph.build.processor;
 
 import com._1c.g5.v8.dt.bsl.model.Statement;
-import com.e1e.controlflowgraph.build.CfgBuildContext;
-import com.e1e.controlflowgraph.build.CfgBuildLoopContext;
+import com.e1e.controlflowgraph.build.context.CfgBuildContext;
 import com.e1e.controlflowgraph.model.CfgVertex;
 import com.google.inject.Singleton;
 
@@ -31,11 +30,7 @@ public class BreakStatementProcessor
     public void process(Statement statement, CfgBuildContext context)
     {
         CfgVertex breakVertex = context.addVertex(statement);
-
-        CfgBuildLoopContext loop = context.getCurrentLoopContext();
-        if (loop != null)
-            loop.addBreakSource(breakVertex);
-
-        context.clearFlow();
+        context.getLoopContext().addBreakSource(breakVertex);
+        context.getFrontier().clearFlow();
     }
 }

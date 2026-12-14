@@ -14,7 +14,10 @@ package com.e1e.controlflowgraph.build.processor;
 
 import com._1c.g5.v8.dt.bsl.model.Statement;
 import com._1c.g5.v8.dt.bsl.model.WhileStatement;
-import com.e1e.controlflowgraph.build.CfgBuildContext;
+import com.e1e.controlflowgraph.build.BlockProcessor;
+import com.e1e.controlflowgraph.build.context.CfgBuildContext;
+import com.google.inject.Inject;
+import com.google.inject.Provider;
 import com.google.inject.Singleton;
 
 /**
@@ -26,6 +29,12 @@ import com.google.inject.Singleton;
 public class WhileStatementProcessor
     extends AbstractLoopStatementProcessor
 {
+    @Inject
+    public WhileStatementProcessor(Provider<BlockProcessor> blockProcessor)
+    {
+        super(blockProcessor);
+    }
+
     @Override
     public void process(Statement statement, CfgBuildContext context)
     {

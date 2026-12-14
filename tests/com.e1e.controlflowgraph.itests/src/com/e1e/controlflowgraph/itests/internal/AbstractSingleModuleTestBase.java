@@ -175,4 +175,10 @@ public abstract class AbstractSingleModuleTestBase
             .filter(m -> COMMON_PROCEDURE_NAME.equalsIgnoreCase(m.getName()))
             .findFirst();
     }
+
+    @Override
+    protected boolean enableCleanUp()
+    {
+        return false;
+    }
 }

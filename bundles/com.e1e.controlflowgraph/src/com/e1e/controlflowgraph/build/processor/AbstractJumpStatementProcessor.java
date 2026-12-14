@@ -13,20 +13,22 @@
 package com.e1e.controlflowgraph.build.processor;
 
 import com._1c.g5.v8.dt.bsl.model.Statement;
-import com.e1e.controlflowgraph.build.CfgBuildContext;
+import com.e1e.controlflowgraph.build.context.CfgBuildContext;
 import com.e1e.controlflowgraph.model.CfgVertex;
 
 /**
+ * The abstract processor for jump logic.
  * 
  * @author Artem Samohvalov
  */
 public abstract class AbstractJumpStatementProcessor
     implements StatementProcessor
 {
+
     protected void processJumpToExit(Statement statement, CfgBuildContext context)
     {
         CfgVertex vertex = context.addVertex(statement);
-        context.addPendingExitEdge(vertex);
-        context.clearFlow();
+        context.getExitJumps().addPendingEdge(vertex);
+        context.getFrontier().clearFlow();
     }
 }

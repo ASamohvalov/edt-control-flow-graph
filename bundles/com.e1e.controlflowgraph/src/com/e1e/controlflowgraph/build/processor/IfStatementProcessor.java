@@ -15,12 +15,16 @@ package com.e1e.controlflowgraph.build.processor;
 import com._1c.g5.v8.dt.bsl.model.Conditional;
 import com._1c.g5.v8.dt.bsl.model.IfStatement;
 import com._1c.g5.v8.dt.bsl.model.Statement;
-import com.e1e.controlflowgraph.build.CfgBuildContext;
+import com.e1e.controlflowgraph.build.BlockProcessor;
+import com.e1e.controlflowgraph.build.context.CfgBuildContext;
 import com.e1e.controlflowgraph.model.CfgEdgeType;
 import com.e1e.controlflowgraph.model.CfgVertex;
+import com.google.inject.Inject;
+import com.google.inject.Provider;
 import com.google.inject.Singleton;
 
 /**
+ * The processor for the IfStatement.
  * 
  * @author Artem Samohvalov
  */
@@ -28,6 +32,13 @@ import com.google.inject.Singleton;
 public class IfStatementProcessor
     implements StatementProcessor
 {
+    private Provider<BlockProcessor> blockProcessor;
+
+    @Inject
+    public IfStatementProcessor(Provider<BlockProcessor> blockProcessor)
+    {
+        this.blockProcessor = blockProcessor;
+    }
 
     @Override
     public void process(Statement statement, CfgBuildContext context)
@@ -44,12 +55,12 @@ public class IfStatementProcessor
 
         if (!ifStatement.getElseStatements().isEmpty())
         {
-            falsePath.getBlockProcessor().process(ifStatement.getElseStatements(), falsePath);
+            blockProcessor.get().process(ifStatement.getElseStatements(), falsePath);
         }
 
-        exitContext.mergeFrom(falsePath);
-        context.clearFlow();
-        context.mergeFrom(exitContext);
+        exitContext.getFrontier().mergeFrom(falsePath.getFrontier());
+        context.getFrontier().clearFlow();
+        context.getFrontier().mergeFrom(exitContext.getFrontier());
     }
 
     private CfgBuildContext processConditional(Conditional conditional, CfgBuildContext conditionalPath,
@@ -58,13 +69,13 @@ public class IfStatementProcessor
         CfgVertex conditionalVertex = conditionalPath.addVertex(conditional);
 
         CfgBuildContext truePath = conditionalPath.fork();
-        truePath.addPendingEdge(conditionalVertex, CfgEdgeType.TRUE_BRANCH);
+        truePath.getFrontier().addPendingEdge(conditionalVertex, CfgEdgeType.TRUE_BRANCH);
 
-        truePath.getBlockProcessor().process(conditional.getStatements(), truePath);
-        exitPath.mergeFrom(truePath);
+        blockProcessor.get().process(conditional.getStatements(), truePath);
+        exitPath.getFrontier().mergeFrom(truePath.getFrontier());
 
         CfgBuildContext falsePath = conditionalPath.fork();
-        falsePath.addPendingEdge(conditionalVertex, CfgEdgeType.FALSE_BRANCH);
+        falsePath.getFrontier().addPendingEdge(conditionalVertex, CfgEdgeType.FALSE_BRANCH);
 
         return falsePath;
     }

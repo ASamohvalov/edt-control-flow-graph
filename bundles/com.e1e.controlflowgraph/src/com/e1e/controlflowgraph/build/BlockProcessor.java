@@ -17,6 +17,7 @@ import java.util.Collection;
 import com._1c.g5.v8.dt.bsl.model.EmptyStatement;
 import com._1c.g5.v8.dt.bsl.model.Method;
 import com._1c.g5.v8.dt.bsl.model.Statement;
+import com.e1e.controlflowgraph.build.context.CfgBuildContext;
 import com.e1e.controlflowgraph.build.processor.StatementProcessor;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;

@@ -13,6 +13,7 @@
 package com.e1e.controlflowgraph.build;
 
 import com._1c.g5.v8.dt.bsl.model.Method;
+import com.e1e.controlflowgraph.build.context.CfgBuildContext;
 import com.e1e.controlflowgraph.model.CfgVertex;
 import com.e1e.controlflowgraph.model.CfgVertexType;
 import com.e1e.controlflowgraph.model.ControlFlowGraph;
@@ -37,13 +38,14 @@ public class ControlFlowGraphBuilder
     {
         ControlFlowGraph graph = new ControlFlowGraph();
 
-        CfgBuildContext context = new CfgBuildContext(graph, blockProcessor);
+        CfgBuildContext context = new CfgBuildContext(graph);
 
         CfgVertex entry = context.addEmptyVertex(CfgVertexType.ENTRY);
 
         blockProcessor.process(method, context);
 
         CfgVertex exit = context.addEmptyVertex(CfgVertexType.EXIT);
+        context.getExitJumps().flushTo(exit, graph);
 
         graph.setEntry(entry);
         graph.setExit(exit);
