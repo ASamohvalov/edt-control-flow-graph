@@ -14,8 +14,6 @@ package com.e1e.controlflowgraph.build.processor;
 
 import com._1c.g5.v8.dt.bsl.model.Statement;
 import com.e1e.controlflowgraph.build.CfgBuildContext;
-import com.e1e.controlflowgraph.model.CfgEdgeType;
-import com.e1e.controlflowgraph.model.CfgVertex;
 import com.google.inject.Singleton;
 
 /**
@@ -30,7 +28,6 @@ public class ReturnStatementProcessor
     @Override
     public void process(Statement statement, CfgBuildContext context)
     {
-        CfgVertex returnVertex = context.addVertex(statement);
-        context.getControlFlowGraph().addEdge(returnVertex, context.getControlFlowGraph().getExit(), CfgEdgeType.JUMP);
+        processJumpToExit(statement, context);
     }
 }

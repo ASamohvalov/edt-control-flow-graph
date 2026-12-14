@@ -39,10 +39,11 @@ public class CfgBuildContext
     private final List<PendingEdge> pendingEdges = new ArrayList<>();
     private final Deque<CfgBuildLoopContext> loopContexts = new ArrayDeque<>();
 
+    private final List<PendingEdge> pendingExitEdges;
+
     public CfgBuildContext(ControlFlowGraph controlFlowGraph, BlockProcessor blockProcessor)
     {
-        this.controlFlowGraph = controlFlowGraph;
-        this.blockProcessor = blockProcessor;
+        this(controlFlowGraph, blockProcessor, new ArrayList<>());
     }
 
     public ControlFlowGraph getControlFlowGraph()
@@ -85,7 +86,12 @@ public class CfgBuildContext
 
     public CfgVertex addEmptyVertex(CfgVertexType type)
     {
-        return linkToCurrent(controlFlowGraph.addEmptyElementVertex(type));
+        CfgVertex vertex = controlFlowGraph.addEmptyElementVertex(type);
+        if (type == CfgVertexType.EXIT)
+        {
+            processPending(vertex, pendingExitEdges);
+        }
+        return linkToCurrent(vertex);
     }
 
     private CfgVertex linkToCurrent(CfgVertex vertex)
@@ -105,7 +111,7 @@ public class CfgBuildContext
 
     public CfgBuildContext fork()
     {
-        CfgBuildContext fork = new CfgBuildContext(controlFlowGraph, blockProcessor);
+        CfgBuildContext fork = new CfgBuildContext(controlFlowGraph, blockProcessor, pendingExitEdges);
 
         fork.loopContexts.addAll(loopContexts);
 
@@ -154,17 +160,35 @@ public class CfgBuildContext
         loopContexts.pop();
     }
 
+    public void addPendingExitEdge(CfgVertex vertex)
+    {
+        pendingExitEdges.add(new PendingEdge(vertex, CfgEdgeType.JUMP));
+    }
+
     public record PendingEdge(CfgVertex source, CfgEdgeType type)
     {
     }
 
+    private CfgBuildContext(ControlFlowGraph controlFlowGraph, BlockProcessor blockProcessor,
+        List<PendingEdge> pendingExitEdges)
+    {
+        this.controlFlowGraph = controlFlowGraph;
+        this.blockProcessor = blockProcessor;
+        this.pendingExitEdges = pendingExitEdges;
+    }
+
     private void processPending(CfgVertex vertex)
     {
-        for (PendingEdge pending : pendingEdges)
+        processPending(vertex, pendingEdges);
+    }
+
+    private void processPending(CfgVertex vertex, List<PendingEdge> source)
+    {
+        for (PendingEdge pending : source)
         {
             controlFlowGraph.addEdge(pending.source(), vertex, pending.type());
         }
 
-        pendingEdges.clear();
+        source.clear();
     }
 }

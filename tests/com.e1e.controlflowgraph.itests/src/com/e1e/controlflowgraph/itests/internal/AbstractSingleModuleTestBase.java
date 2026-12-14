@@ -161,6 +161,13 @@ public abstract class AbstractSingleModuleTestBase
         return module;
     }
 
+    protected Method getAndAssertCommonMethod()
+    {
+        Optional<Method> method = getCommonMethod();
+        assertTrue(method.isPresent());
+        return method.get();
+    }
+
     protected Optional<Method> getCommonMethod()
     {
         return getModule().allMethods()

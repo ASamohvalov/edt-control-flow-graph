@@ -28,8 +28,6 @@ public class RaiseStatementProcessor
     @Override
     public void process(Statement statement, CfgBuildContext context)
     {
-        // TODO: реализовать обработку
-        context.addVertex(statement);
-
+        processJumpToExit(statement, context);
     }
 }
