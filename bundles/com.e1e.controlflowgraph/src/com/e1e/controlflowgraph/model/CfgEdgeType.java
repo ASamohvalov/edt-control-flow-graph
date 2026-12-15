@@ -22,5 +22,6 @@ public enum CfgEdgeType
     DIRECT,
     TRUE_BRANCH,
     FALSE_BRANCH,
-    JUMP
+    JUMP,
+    EXCEPTION
 }

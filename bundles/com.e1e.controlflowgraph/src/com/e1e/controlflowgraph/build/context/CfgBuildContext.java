@@ -28,6 +28,7 @@ public class CfgBuildContext
     private final CfgBuildFlowFrontier frontier;
     private final CfgBuildLoopContext loopContext;
     private final CfgBuildExitJumps exitJumps;
+    private final CfgBuildExceptionContext exceptionContext;
 
     private final ControlFlowGraph controlFlowGraph;
 
@@ -39,13 +40,13 @@ public class CfgBuildContext
     public CfgBuildContext(ControlFlowGraph controlFlowGraph)
     {
         this(controlFlowGraph, new CfgBuildFlowFrontier(controlFlowGraph), new CfgBuildLoopContext(),
-            new CfgBuildExitJumps());
+            new CfgBuildExitJumps(), new CfgBuildExceptionContext());
     }
 
     public CfgBuildContext fork()
     {
-        return new CfgBuildContext(controlFlowGraph, new CfgBuildFlowFrontier(controlFlowGraph), loopContext,
-            exitJumps);
+        return new CfgBuildContext(controlFlowGraph, new CfgBuildFlowFrontier(controlFlowGraph), loopContext, exitJumps,
+            exceptionContext);
     }
 
     /**
@@ -68,7 +69,9 @@ public class CfgBuildContext
      */
     public CfgVertex addVertex(EObject element, CfgVertexType type)
     {
-        return frontier.linkToCurrent(controlFlowGraph.addElementVertex(element, type));
+        CfgVertex vertex = frontier.linkToCurrent(controlFlowGraph.addElementVertex(element, type));
+        exceptionContext.register(vertex);
+        return vertex;
     }
 
     /**
@@ -123,12 +126,23 @@ public class CfgBuildContext
         return controlFlowGraph;
     }
 
+    /**
+     * Gets the exception context.
+     *
+     * @return the exception context, never be {@code null}
+     */
+    public CfgBuildExceptionContext getExceptionContext()
+    {
+        return exceptionContext;
+    }
+
     private CfgBuildContext(ControlFlowGraph controlFlowGraph, CfgBuildFlowFrontier frontier,
-        CfgBuildLoopContext loopContext, CfgBuildExitJumps exitJumps)
+        CfgBuildLoopContext loopContext, CfgBuildExitJumps exitJumps, CfgBuildExceptionContext exceptionContext)
     {
         this.controlFlowGraph = controlFlowGraph;
         this.frontier = frontier;
         this.loopContext = loopContext;
         this.exitJumps = exitJumps;
+        this.exceptionContext = exceptionContext;
     }
 }

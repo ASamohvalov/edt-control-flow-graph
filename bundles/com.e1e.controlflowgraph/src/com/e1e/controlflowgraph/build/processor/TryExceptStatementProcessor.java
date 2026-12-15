@@ -12,8 +12,15 @@
  *******************************************************************************/
 package com.e1e.controlflowgraph.build.processor;
 
+import java.util.List;
+
 import com._1c.g5.v8.dt.bsl.model.Statement;
+import com._1c.g5.v8.dt.bsl.model.TryExceptStatement;
+import com.e1e.controlflowgraph.build.BlockProcessor;
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
+import com.e1e.controlflowgraph.model.CfgVertex;
+import com.google.inject.Inject;
+import com.google.inject.Provider;
 import com.google.inject.Singleton;
 
 /**
@@ -25,11 +32,34 @@ import com.google.inject.Singleton;
 public class TryExceptStatementProcessor
     implements StatementProcessor
 {
+    private final Provider<BlockProcessor> blockProcessor;
+
+    @Inject
+    public TryExceptStatementProcessor(Provider<BlockProcessor> blockProcessor)
+    {
+        this.blockProcessor = blockProcessor;
+    }
+
     @Override
     public void process(Statement statement, CfgBuildContext context)
     {
-        // TODO: реализовать обработку
-        context.addVertex(statement);
+        TryExceptStatement tryExceptStatement = (TryExceptStatement)statement;
 
+        context.addVertex(tryExceptStatement);
+
+        context.getExceptionContext().begin();
+        blockProcessor.get().process(tryExceptStatement.getTryStatements(), context);
+        List<CfgVertex> trySources = context.getExceptionContext().end();
+
+        CfgBuildContext normalPath = context.fork();
+        normalPath.getFrontier().mergeFrom(context.getFrontier());
+
+        CfgBuildContext exceptPath = context.fork();
+        context.getExceptionContext().flushTo(exceptPath.getFrontier(), trySources);
+        blockProcessor.get().process(tryExceptStatement.getExceptStatements(), exceptPath);
+
+        context.getFrontier().clearFlow();
+        context.getFrontier().mergeFrom(normalPath.getFrontier());
+        context.getFrontier().mergeFrom(exceptPath.getFrontier());
     }
 }

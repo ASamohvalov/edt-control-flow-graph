@@ -19,6 +19,7 @@ import org.junit.Test;
 
 import com._1c.g5.v8.dt.bsl.model.IfStatement;
 import com._1c.g5.v8.dt.bsl.model.Method;
+import com._1c.g5.v8.dt.bsl.model.TryExceptStatement;
 import com.e1e.controlflowgraph.build.processor.RaiseStatementProcessor;
 import com.e1e.controlflowgraph.itests.internal.AbstractCfgBuildTest;
 import com.e1e.controlflowgraph.model.CfgEdgeType;
@@ -425,5 +426,36 @@ public class RaiseStatementProcessorTest
         assertEdge(cfg, raiseStatement, cfg.getExit(), CfgEdgeType.JUMP);
         assertNoEdge(cfg, raiseStatement, unreachable, CfgEdgeType.DIRECT);
         assertNoEdge(cfg, whileVertex, unreachable, CfgEdgeType.DIRECT);
+    }
+
+    @Test
+    public void testRaiseInTryExcept() throws CoreException, IOException
+    {
+        String bsl = """
+            Try
+                Raise "Error";
+            Except
+                A = 1;
+            EndTry
+            A = 2;
+            """;
+
+        loadProcedureCode(bsl);
+
+        Method method = getAndAssertCommonMethod();
+        ControlFlowGraph cfg = controlFlowGraphBuilder.build(method);
+
+        CfgVertex tryVertex = getVertex(cfg, method, 0);
+        CfgVertex raiseStatement =
+            getVertex(cfg, tryVertex.getElement(TryExceptStatement.class).get().getTryStatements(), 0);
+        CfgVertex exceptAssignment =
+            getVertex(cfg, tryVertex.getElement(TryExceptStatement.class).get().getExceptStatements(), 0);
+        CfgVertex afterAssignment = getVertex(cfg, method, 1);
+
+        assertEdge(cfg, cfg.getEntry(), tryVertex, CfgEdgeType.DIRECT);
+        assertEdge(cfg, tryVertex, raiseStatement, CfgEdgeType.DIRECT);
+        assertNoEdge(cfg, raiseStatement, cfg.getExit(), CfgEdgeType.JUMP);
+        assertNoEdge(cfg, raiseStatement, afterAssignment, CfgEdgeType.DIRECT);
+        assertEdge(cfg, raiseStatement, exceptAssignment, CfgEdgeType.EXCEPTION);
     }
 }

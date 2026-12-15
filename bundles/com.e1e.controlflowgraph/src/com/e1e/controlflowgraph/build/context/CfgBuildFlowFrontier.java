@@ -37,7 +37,6 @@ public class CfgBuildFlowFrontier
      * Instantiates a new cfg build flow frontier.
      *
      * @param controlFlowGraph the control flow graph, cannot be {@code null}
-     * @param pendingExitEdges the pending exit edges, cannot be {@code null}
      */
     public CfgBuildFlowFrontier(ControlFlowGraph controlFlowGraph)
     {
@@ -55,18 +54,32 @@ public class CfgBuildFlowFrontier
         pendingEdges.add(new CfgBuildPendingEdge(source, type));
     }
 
+    /**
+     * Merge from.
+     *
+     * @param other the other, cannot be {@code null}
+     */
     public void mergeFrom(CfgBuildFlowFrontier other)
     {
         currentVertices.addAll(other.currentVertices);
         pendingEdges.addAll(other.pendingEdges);
     }
 
+    /**
+     * Clear flow.
+     */
     public void clearFlow()
     {
         currentVertices.clear();
         pendingEdges.clear();
     }
 
+    /**
+     * Connect to.
+     *
+     * @param target the target, cannot be {@code null}
+     * @param typeForCurrent the type for current, cannot be {@code null}
+     */
     public void connectTo(CfgVertex target, CfgEdgeType typeForCurrent)
     {
         for (CfgVertex current : currentVertices)
@@ -77,6 +90,12 @@ public class CfgBuildFlowFrontier
         clearFlow();
     }
 
+    /**
+     * Link to current.
+     *
+     * @param vertex the vertex, cannot be {@code null}
+     * @return the cfg vertex, never be {@code null}
+     */
     public CfgVertex linkToCurrent(CfgVertex vertex)
     {
         for (CfgVertex current : currentVertices)

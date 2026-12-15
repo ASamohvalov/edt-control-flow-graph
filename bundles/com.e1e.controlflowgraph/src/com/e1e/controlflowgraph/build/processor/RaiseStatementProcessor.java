@@ -28,6 +28,13 @@ public class RaiseStatementProcessor
     @Override
     public void process(Statement statement, CfgBuildContext context)
     {
-        processJumpToExit(statement, context);
+        if (!context.getExceptionContext().hasHandler())
+        {
+            processJumpToExit(statement, context);
+            return;
+        }
+
+        context.addVertex(statement);
+        context.getFrontier().clearFlow();
     }
 }
