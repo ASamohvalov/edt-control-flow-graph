@@ -22,7 +22,7 @@ import com._1c.g5.v8.dt.bsl.model.IfStatement;
 import com._1c.g5.v8.dt.bsl.model.Method;
 import com._1c.g5.v8.dt.bsl.model.Statement;
 import com._1c.g5.v8.dt.bsl.model.TryExceptStatement;
-import com.e1e.controlflowgraph.build.processor.TryExceptStatementProcessor;
+import com.e1e.controlflowgraph.build.impl.processor.TryExceptStatementProcessor;
 import com.e1e.controlflowgraph.itests.internal.AbstractCfgBuildTest;
 import com.e1e.controlflowgraph.model.CfgEdgeType;
 import com.e1e.controlflowgraph.model.CfgVertex;
@@ -382,6 +382,7 @@ public class TryExceptStatementProcessorTest
 
         assertEdge(cfg, innerExcept, outerExcept, CfgEdgeType.EXCEPTION);
         assertEdge(cfg, outerBodySecond, outerExcept, CfgEdgeType.EXCEPTION);
+        assertEdge(cfg, outerBodySecond, after, CfgEdgeType.DIRECT);
 
         assertNoEdge(cfg, innerTry, outerExcept, CfgEdgeType.EXCEPTION);
     }

@@ -19,7 +19,7 @@ import org.eclipse.core.runtime.CoreException;
 import org.junit.Test;
 
 import com._1c.g5.v8.dt.bsl.model.Method;
-import com.e1e.controlflowgraph.build.processor.StatementProcessorImpl;
+import com.e1e.controlflowgraph.build.impl.processor.StatementProcessorImpl;
 import com.e1e.controlflowgraph.itests.internal.AbstractCfgBuildTest;
 import com.e1e.controlflowgraph.model.CfgEdgeType;
 import com.e1e.controlflowgraph.model.ControlFlowGraph;
@@ -59,4 +59,5 @@ public class StatementProcessorImplTest
 
         assertGraphView(cfg, method, graphMap);
     }
+
 }

@@ -10,13 +10,14 @@
  * Contributors:
  *     1C-Soft LLC - initial API and implementation
  *******************************************************************************/
-package com.e1e.controlflowgraph.build.processor;
+package com.e1e.controlflowgraph.build.impl.processor;
 
 import java.util.List;
 
 import com._1c.g5.v8.dt.bsl.model.Statement;
 import com._1c.g5.v8.dt.bsl.model.TryExceptStatement;
-import com.e1e.controlflowgraph.build.BlockProcessor;
+import com.e1e.controlflowgraph.build.ICfgBlockProcessor;
+import com.e1e.controlflowgraph.build.ICfgStatementProcessor;
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
 import com.e1e.controlflowgraph.model.CfgVertex;
 import com.google.inject.Inject;
@@ -30,12 +31,12 @@ import com.google.inject.Singleton;
  */
 @Singleton
 public class TryExceptStatementProcessor
-    implements StatementProcessor
+    implements ICfgStatementProcessor
 {
-    private final Provider<BlockProcessor> blockProcessor;
+    private final Provider<ICfgBlockProcessor> blockProcessor;
 
     @Inject
-    public TryExceptStatementProcessor(Provider<BlockProcessor> blockProcessor)
+    public TryExceptStatementProcessor(Provider<ICfgBlockProcessor> blockProcessor)
     {
         this.blockProcessor = blockProcessor;
     }

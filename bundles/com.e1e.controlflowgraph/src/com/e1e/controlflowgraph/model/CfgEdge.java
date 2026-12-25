@@ -26,16 +26,31 @@ public class CfgEdge
 
     private CfgEdgeType type;
 
+    /**
+     * Instantiates a new cfg edge.
+     *
+     * @param type the type, cannot be {@code null}
+     */
     public CfgEdge(CfgEdgeType type)
     {
         this.type = type;
     }
 
+    /**
+     * Gets the type.
+     *
+     * @return the type, never be {@code null}
+     */
     public CfgEdgeType getType()
     {
         return type;
     }
 
+    /**
+     * Sets the type.
+     *
+     * @param type the new type, cannot be {@code null}
+     */
     public void setType(CfgEdgeType type)
     {
         this.type = type;

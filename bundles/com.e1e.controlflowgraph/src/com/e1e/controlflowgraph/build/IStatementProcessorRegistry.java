@@ -13,7 +13,6 @@
 package com.e1e.controlflowgraph.build;
 
 import com._1c.g5.v8.dt.bsl.model.Statement;
-import com.e1e.controlflowgraph.build.processor.StatementProcessor;
 
 /**
  * The Interface IStatementProcessorRegistry.
@@ -29,7 +28,7 @@ public interface IStatementProcessorRegistry
      * @param statement the statement, can be {@code null}
      * @return the processor, never be {@code null}
      */
-    StatementProcessor getProcessor(Statement statement);
+    ICfgStatementProcessor getProcessor(Statement statement);
 
     /**
      * Gets the processor.
@@ -37,5 +36,5 @@ public interface IStatementProcessorRegistry
      * @param clazz the class extends Statement, can be {@code null}
      * @return the processor, never be {@code null}
      */
-    StatementProcessor getProcessor(Class<? extends Statement> statement);
+    ICfgStatementProcessor getProcessor(Class<? extends Statement> statement);
 }

@@ -10,27 +10,27 @@
  * Contributors:
  *     1C-Soft LLC - initial API and implementation
  *******************************************************************************/
-package com.e1e.controlflowgraph.build.processor;
+package com.e1e.controlflowgraph.build.impl.processor;
 
-import com._1c.g5.v8.dt.bsl.model.ForEachStatement;
 import com._1c.g5.v8.dt.bsl.model.Statement;
-import com.e1e.controlflowgraph.build.BlockProcessor;
+import com._1c.g5.v8.dt.bsl.model.WhileStatement;
+import com.e1e.controlflowgraph.build.ICfgBlockProcessor;
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 
 /**
- * Processor of the For Each loop statement.
+ * Processor of the While loop statement.
  *
  * @author Artem Samohvalov
  */
 @Singleton
-public class ForEachStatementProcessor
+public class WhileStatementProcessor
     extends AbstractLoopStatementProcessor
 {
     @Inject
-    public ForEachStatementProcessor(Provider<BlockProcessor> blockProcessor)
+    public WhileStatementProcessor(Provider<ICfgBlockProcessor> blockProcessor)
     {
         super(blockProcessor);
     }
@@ -38,7 +38,7 @@ public class ForEachStatementProcessor
     @Override
     public void process(Statement statement, CfgBuildContext context)
     {
-        ForEachStatement forEachStatement = (ForEachStatement)statement;
-        processLoop(forEachStatement, context);
+        WhileStatement whileStatement = (WhileStatement)statement;
+        processLoop(whileStatement, context);
     }
 }

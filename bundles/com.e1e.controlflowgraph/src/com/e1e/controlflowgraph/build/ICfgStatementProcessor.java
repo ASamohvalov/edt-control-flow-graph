@@ -10,24 +10,23 @@
  * Contributors:
  *     1C-Soft LLC - initial API and implementation
  *******************************************************************************/
-package com.e1e.controlflowgraph.build.processor;
+package com.e1e.controlflowgraph.build;
 
 import com._1c.g5.v8.dt.bsl.model.Statement;
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
-import com.google.inject.Singleton;
 
 /**
- * Processor of the Return statement.
+ * Base statement processor used when building a control flow graph.
  *
  * @author Artem Samohvalov
  */
-@Singleton
-public class ReturnStatementProcessor
-    extends AbstractJumpStatementProcessor
+public interface ICfgStatementProcessor
 {
-    @Override
-    public void process(Statement statement, CfgBuildContext context)
-    {
-        processJumpToExit(statement, context);
-    }
+    /**
+     * Processes the statement.
+     *
+     * @param statement the statement to process, cannot be {@code null}
+     * @param context the build context, cannot be {@code null}
+     */
+    void process(Statement statement, CfgBuildContext context);
 }

@@ -10,31 +10,27 @@
  * Contributors:
  *     1C-Soft LLC - initial API and implementation
  *******************************************************************************/
-package com.e1e.controlflowgraph.build.processor;
+package com.e1e.controlflowgraph.build.impl.processor;
 
 import com._1c.g5.v8.dt.bsl.model.Statement;
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
+import com.e1e.controlflowgraph.model.CfgVertex;
 import com.google.inject.Singleton;
 
 /**
- * Processor of the Raise statement.
+ * Processor of the Break statement.
  *
  * @author Artem Samohvalov
  */
 @Singleton
-public class RaiseStatementProcessor
+public class BreakStatementProcessor
     extends AbstractJumpStatementProcessor
 {
     @Override
     public void process(Statement statement, CfgBuildContext context)
     {
-        if (!context.getExceptionContext().hasHandler())
-        {
-            processJumpToExit(statement, context);
-            return;
-        }
-
-        context.addVertex(statement);
+        CfgVertex breakVertex = context.addVertex(statement);
+        context.getLoopContext().addBreakSource(breakVertex);
         context.getFrontier().clearFlow();
     }
 }

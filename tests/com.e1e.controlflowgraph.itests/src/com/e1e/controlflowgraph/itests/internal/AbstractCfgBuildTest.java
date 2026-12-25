@@ -33,6 +33,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 
 /**
+ * The abstract class for CFG build tests.
  * 
  * @author Artem Samohvalov
  */
@@ -54,15 +55,17 @@ public abstract class AbstractCfgBuildTest
         return getVertex(cfg, method.allStatements(), index);
     }
 
-    public CfgVertex getVertex(ControlFlowGraph cfg, List<Statement> statements, int index)
+    public CfgVertex getVertex(ControlFlowGraph cfg, List<? extends EObject> statements, int index)
     {
         assertTrue("Size smaller than the index, size: " + statements.size() + ", index: " + index,
             statements.size() > index);
+
         EObject firstInit = statements.get(index);
         if (firstInit instanceof IfStatement ifStatement)
         {
             firstInit = ifStatement.getIfPart();
         }
+
         Optional<CfgVertex> firstInitVertex = cfg.getVertex(firstInit);
         assertTrue(firstInitVertex.isPresent());
         return firstInitVertex.get();

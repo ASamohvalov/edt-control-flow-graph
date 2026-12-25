@@ -26,10 +26,10 @@ import com.google.inject.Inject;
  */
 public class ControlFlowGraphBuilder
 {
-    private final BlockProcessor blockProcessor;
+    private final ICfgBlockProcessor blockProcessor;
 
     @Inject
-    public ControlFlowGraphBuilder(BlockProcessor blockProcessor)
+    public ControlFlowGraphBuilder(ICfgBlockProcessor blockProcessor)
     {
         this.blockProcessor = blockProcessor;
     }

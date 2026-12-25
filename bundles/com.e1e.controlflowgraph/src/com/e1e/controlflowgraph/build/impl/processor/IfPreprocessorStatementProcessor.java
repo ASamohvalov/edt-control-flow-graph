@@ -10,9 +10,15 @@
  * Contributors:
  *     1C-Soft LLC - initial API and implementation
  *******************************************************************************/
-package com.e1e.controlflowgraph.build.processor;
+package com.e1e.controlflowgraph.build.impl.processor;
 
+import org.eclipse.emf.common.util.EList;
+
+import com._1c.g5.v8.dt.bsl.model.IfPreprocessorStatement;
+import com._1c.g5.v8.dt.bsl.model.PreprocessorConditional;
+import com._1c.g5.v8.dt.bsl.model.PreprocessorIfConditional;
 import com._1c.g5.v8.dt.bsl.model.Statement;
+import com.e1e.controlflowgraph.build.ICfgStatementProcessor;
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
 import com.google.inject.Singleton;
 
@@ -23,13 +29,17 @@ import com.google.inject.Singleton;
  */
 @Singleton
 public class IfPreprocessorStatementProcessor
-    implements StatementProcessor
+    implements ICfgStatementProcessor
 {
     @Override
     public void process(Statement statement, CfgBuildContext context)
     {
-        // TODO: реализовать обработку
-        context.addVertex(statement);
+        IfPreprocessorStatement ifPreprocessorStatement = (IfPreprocessorStatement)statement;
 
+        PreprocessorIfConditional ifPart = ifPreprocessorStatement.getIfPart();
+        EList<PreprocessorIfConditional> elsIfParts = ifPreprocessorStatement.getElsIfParts();
+        PreprocessorConditional elseElement = ifPreprocessorStatement.getElseElement();
+
+        elseElement.getItem();
     }
 }

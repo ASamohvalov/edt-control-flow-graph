@@ -10,12 +10,13 @@
  * Contributors:
  *     1C-Soft LLC - initial API and implementation
  *******************************************************************************/
-package com.e1e.controlflowgraph.build.processor;
+package com.e1e.controlflowgraph.build.impl.processor;
 
 import com._1c.g5.v8.dt.bsl.model.Conditional;
 import com._1c.g5.v8.dt.bsl.model.IfStatement;
 import com._1c.g5.v8.dt.bsl.model.Statement;
-import com.e1e.controlflowgraph.build.BlockProcessor;
+import com.e1e.controlflowgraph.build.ICfgBlockProcessor;
+import com.e1e.controlflowgraph.build.ICfgStatementProcessor;
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
 import com.e1e.controlflowgraph.model.CfgEdgeType;
 import com.e1e.controlflowgraph.model.CfgVertex;
@@ -30,12 +31,12 @@ import com.google.inject.Singleton;
  */
 @Singleton
 public class IfStatementProcessor
-    implements StatementProcessor
+    implements ICfgStatementProcessor
 {
-    private Provider<BlockProcessor> blockProcessor;
+    private Provider<ICfgBlockProcessor> blockProcessor;
 
     @Inject
-    public IfStatementProcessor(Provider<BlockProcessor> blockProcessor)
+    public IfStatementProcessor(Provider<ICfgBlockProcessor> blockProcessor)
     {
         this.blockProcessor = blockProcessor;
     }

@@ -10,35 +10,33 @@
  * Contributors:
  *     1C-Soft LLC - initial API and implementation
  *******************************************************************************/
-package com.e1e.controlflowgraph.build.processor;
+package com.e1e.controlflowgraph.build.impl.processor;
 
-import com._1c.g5.v8.dt.bsl.model.ForStatement;
 import com._1c.g5.v8.dt.bsl.model.Statement;
-import com.e1e.controlflowgraph.build.BlockProcessor;
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
-import com.google.inject.Inject;
-import com.google.inject.Provider;
+import com.e1e.controlflowgraph.model.CfgEdgeType;
+import com.e1e.controlflowgraph.model.CfgVertex;
 import com.google.inject.Singleton;
 
 /**
- * Processor of the For loop statement.
+ * Processor of the Continue statement.
  *
  * @author Artem Samohvalov
  */
 @Singleton
-public class ForStatementProcessor
-    extends AbstractLoopStatementProcessor
+public class ContinueStatementProcessor
+    extends AbstractJumpStatementProcessor
 {
-    @Inject
-    public ForStatementProcessor(Provider<BlockProcessor> blockProcessor)
-    {
-        super(blockProcessor);
-    }
-
     @Override
     public void process(Statement statement, CfgBuildContext context)
     {
-        ForStatement forStatement = (ForStatement)statement;
-        processLoop(forStatement, context);
+        CfgVertex continueVertex = context.addVertex(statement);
+
+        context.getLoopContext()
+            .getContinueTarget()
+            .ifPresent(target -> context.getControlFlowGraph().addEdge(continueVertex, target, CfgEdgeType.JUMP));
+
+        context.getFrontier().clearFlow();
     }
+
 }

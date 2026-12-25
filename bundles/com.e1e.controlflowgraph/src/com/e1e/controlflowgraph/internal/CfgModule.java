@@ -12,8 +12,10 @@
  *******************************************************************************/
 package com.e1e.controlflowgraph.internal;
 
+import com.e1e.controlflowgraph.build.ICfgBlockProcessor;
 import com.e1e.controlflowgraph.build.IStatementProcessorRegistry;
-import com.e1e.controlflowgraph.build.StatementProcessorRegistryImpl;
+import com.e1e.controlflowgraph.build.impl.CfgBlockProcessorImpl;
+import com.e1e.controlflowgraph.build.impl.StatementProcessorRegistryImpl;
 import com.google.inject.AbstractModule;
 
 /**
@@ -28,5 +30,6 @@ public class CfgModule
     protected void configure()
     {
         bind(IStatementProcessorRegistry.class).to(StatementProcessorRegistryImpl.class);
+        bind(ICfgBlockProcessor.class).to(CfgBlockProcessorImpl.class);
     }
 }

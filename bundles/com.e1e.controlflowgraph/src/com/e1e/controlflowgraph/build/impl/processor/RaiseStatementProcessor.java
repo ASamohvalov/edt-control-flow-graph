@@ -10,23 +10,31 @@
  * Contributors:
  *     1C-Soft LLC - initial API and implementation
  *******************************************************************************/
-package com.e1e.controlflowgraph.build.processor;
+package com.e1e.controlflowgraph.build.impl.processor;
 
 import com._1c.g5.v8.dt.bsl.model.Statement;
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
+import com.google.inject.Singleton;
 
 /**
- * Base statement processor used when building a control flow graph.
+ * Processor of the Raise statement.
  *
  * @author Artem Samohvalov
  */
-public interface StatementProcessor
+@Singleton
+public class RaiseStatementProcessor
+    extends AbstractJumpStatementProcessor
 {
-    /**
-     * Processes the statement.
-     *
-     * @param statement the statement to process, cannot be {@code null}
-     * @param context the build context, cannot be {@code null}
-     */
-    void process(Statement statement, CfgBuildContext context);
+    @Override
+    public void process(Statement statement, CfgBuildContext context)
+    {
+        if (!context.getExceptionContext().hasHandler())
+        {
+            processJumpToExit(statement, context);
+            return;
+        }
+
+        context.addVertex(statement);
+        context.getFrontier().clearFlow();
+    }
 }

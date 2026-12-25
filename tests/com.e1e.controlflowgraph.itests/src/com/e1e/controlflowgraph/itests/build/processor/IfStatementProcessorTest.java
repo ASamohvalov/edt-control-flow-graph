@@ -25,7 +25,7 @@ import com._1c.g5.v8.dt.bsl.model.Conditional;
 import com._1c.g5.v8.dt.bsl.model.IfStatement;
 import com._1c.g5.v8.dt.bsl.model.Method;
 import com._1c.g5.v8.dt.bsl.model.Statement;
-import com.e1e.controlflowgraph.build.processor.IfStatementProcessor;
+import com.e1e.controlflowgraph.build.impl.processor.IfStatementProcessor;
 import com.e1e.controlflowgraph.itests.internal.AbstractCfgBuildTest;
 import com.e1e.controlflowgraph.model.CfgEdgeType;
 import com.e1e.controlflowgraph.model.CfgVertex;

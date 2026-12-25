@@ -10,12 +10,13 @@
  * Contributors:
  *     1C-Soft LLC - initial API and implementation
  *******************************************************************************/
-package com.e1e.controlflowgraph.build.processor;
+package com.e1e.controlflowgraph.build.impl.processor;
 
 import java.util.List;
 
 import com._1c.g5.v8.dt.bsl.model.LoopStatement;
-import com.e1e.controlflowgraph.build.BlockProcessor;
+import com.e1e.controlflowgraph.build.ICfgBlockProcessor;
+import com.e1e.controlflowgraph.build.ICfgStatementProcessor;
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
 import com.e1e.controlflowgraph.build.context.CfgBuildLoopContext;
 import com.e1e.controlflowgraph.model.CfgEdgeType;
@@ -28,11 +29,11 @@ import com.google.inject.Provider;
  * @author Artem Samohvalov
  */
 public abstract class AbstractLoopStatementProcessor
-    implements StatementProcessor
+    implements ICfgStatementProcessor
 {
-    private final Provider<BlockProcessor> blockProcessor;
+    private final Provider<ICfgBlockProcessor> blockProcessor;
 
-    public AbstractLoopStatementProcessor(Provider<BlockProcessor> blockProcessor)
+    public AbstractLoopStatementProcessor(Provider<ICfgBlockProcessor> blockProcessor)
     {
         this.blockProcessor = blockProcessor;
     }

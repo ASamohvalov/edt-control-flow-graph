@@ -10,7 +10,7 @@
  * Contributors:
  *     1C-Soft LLC - initial API and implementation
  *******************************************************************************/
-package com.e1e.controlflowgraph.build;
+package com.e1e.controlflowgraph.build.impl;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -26,18 +26,19 @@ import com._1c.g5.v8.dt.bsl.model.ReturnStatement;
 import com._1c.g5.v8.dt.bsl.model.Statement;
 import com._1c.g5.v8.dt.bsl.model.TryExceptStatement;
 import com._1c.g5.v8.dt.bsl.model.WhileStatement;
-import com.e1e.controlflowgraph.build.processor.BreakStatementProcessor;
-import com.e1e.controlflowgraph.build.processor.ContinueStatementProcessor;
-import com.e1e.controlflowgraph.build.processor.ForEachStatementProcessor;
-import com.e1e.controlflowgraph.build.processor.ForStatementProcessor;
-import com.e1e.controlflowgraph.build.processor.IfPreprocessorStatementProcessor;
-import com.e1e.controlflowgraph.build.processor.IfStatementProcessor;
-import com.e1e.controlflowgraph.build.processor.RaiseStatementProcessor;
-import com.e1e.controlflowgraph.build.processor.ReturnStatementProcessor;
-import com.e1e.controlflowgraph.build.processor.StatementProcessor;
-import com.e1e.controlflowgraph.build.processor.StatementProcessorImpl;
-import com.e1e.controlflowgraph.build.processor.TryExceptStatementProcessor;
-import com.e1e.controlflowgraph.build.processor.WhileStatementProcessor;
+import com.e1e.controlflowgraph.build.IStatementProcessorRegistry;
+import com.e1e.controlflowgraph.build.ICfgStatementProcessor;
+import com.e1e.controlflowgraph.build.impl.processor.BreakStatementProcessor;
+import com.e1e.controlflowgraph.build.impl.processor.ContinueStatementProcessor;
+import com.e1e.controlflowgraph.build.impl.processor.ForEachStatementProcessor;
+import com.e1e.controlflowgraph.build.impl.processor.ForStatementProcessor;
+import com.e1e.controlflowgraph.build.impl.processor.IfPreprocessorStatementProcessor;
+import com.e1e.controlflowgraph.build.impl.processor.IfStatementProcessor;
+import com.e1e.controlflowgraph.build.impl.processor.RaiseStatementProcessor;
+import com.e1e.controlflowgraph.build.impl.processor.ReturnStatementProcessor;
+import com.e1e.controlflowgraph.build.impl.processor.StatementProcessorImpl;
+import com.e1e.controlflowgraph.build.impl.processor.TryExceptStatementProcessor;
+import com.e1e.controlflowgraph.build.impl.processor.WhileStatementProcessor;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 
@@ -50,7 +51,7 @@ import com.google.inject.Singleton;
 public class StatementProcessorRegistryImpl
     implements IStatementProcessorRegistry
 {
-    private final Map<Class<? extends Statement>, StatementProcessor> PROCESSORS = new HashMap<>();
+    private final Map<Class<? extends Statement>, ICfgStatementProcessor> PROCESSORS = new HashMap<>();
     private final StatementProcessorImpl defaultProcessor;
 
     @Inject
@@ -82,7 +83,7 @@ public class StatementProcessorRegistryImpl
      * @return the processor, never be {@code null}
      */
     @Override
-    public StatementProcessor getProcessor(Statement statement)
+    public ICfgStatementProcessor getProcessor(Statement statement)
     {
         if (statement == null)
             return defaultProcessor;
@@ -97,15 +98,15 @@ public class StatementProcessorRegistryImpl
      * @return the processor, never be {@code null}
      */
     @Override
-    public StatementProcessor getProcessor(Class<? extends Statement> clazz)
+    public ICfgStatementProcessor getProcessor(Class<? extends Statement> clazz)
     {
         if (clazz == null)
             return defaultProcessor;
 
-        StatementProcessor bestProcessor = defaultProcessor;
+        ICfgStatementProcessor bestProcessor = defaultProcessor;
         Class<?> bestClass = null;
 
-        for (Map.Entry<Class<? extends Statement>, StatementProcessor> entry : PROCESSORS.entrySet())
+        for (Map.Entry<Class<? extends Statement>, ICfgStatementProcessor> entry : PROCESSORS.entrySet())
         {
             Class<? extends Statement> registeredClass = entry.getKey();
 
@@ -122,7 +123,7 @@ public class StatementProcessorRegistryImpl
         return bestProcessor;
     }
 
-    private <T extends Statement> void set(Class<T> statementClass, StatementProcessor processor)
+    private <T extends Statement> void set(Class<T> statementClass, ICfgStatementProcessor processor)
     {
         PROCESSORS.put(statementClass, processor);
     }

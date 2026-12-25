@@ -15,10 +15,15 @@ package com.e1e.controlflowgraph;
 import static com._1c.g5.v8.dt.bsl.model.BslPackage.Literals.METHOD;
 
 import java.text.MessageFormat;
+import java.util.List;
 
 import org.eclipse.core.runtime.IProgressMonitor;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.xtext.EcoreUtil2;
 
 import com._1c.g5.v8.dt.bsl.model.Method;
+import com._1c.g5.v8.dt.bsl.model.Statement;
+import com._1c.g5.v8.dt.bsl.model.util.BslUtil;
 import com._1c.g5.v8.dt.mcore.McorePackage;
 import com.e1c.g5.v8.dt.check.CheckComplexity;
 import com.e1c.g5.v8.dt.check.ICheckParameters;
@@ -66,12 +71,56 @@ public class ExampleCheck
             return;
         }
 
+        int a = 1;
+        if (a != 1)
+        {
+            return;
+        }
+
         Method method = (Method)object;
+        List<EObject> allContentsOfType = EcoreUtil2.getAllContentsOfType(method.eContainer(), EObject.class);
+//        com._1c.g5.v8.dt.bsl.model.Module eContainer = (com._1c.g5.v8.dt.bsl.model.Module)method.eContainer();
+//        eContainer.allDeclareStatements();
+//        method.getStatements()
+        BslUtil.allStatements(method);
+        BslUtil.allDeclareStatements(method);
+
+        EcoreUtil2.getAllContents(method, false);
+        EcoreUtil2.getAllContentsOfType(method, Statement.class);
+//        for (Statement statement : method.getStatements())
+//        {
+//            printTree(statement, 0);
+//        }
+
+        System.out.println("getStatements: " + method.getStatements().size());
+        System.out.println("allStatements: " + method.allStatements().size());
+
+        System.out.println("getDeclareStatements: " + method.getDeclareStatements().size());
+
+        System.out.println("allDeclareStatements: " + method.allDeclareStatements().size());
+
+        System.out.println("method eContents: " + method.eContents());
+        System.out.println("method eAllContents: " + method.eAllContents());
+
+        method.getDeclareStatements();
         if (!Character.isUpperCase(method.getName().charAt(0)))
         {
             String message = MessageFormat
                 .format(Messages.ExampleCheck_Name_of_method__0__should_start_with_capital_letter, method.getName());
             resultAcceptor.addIssue(message, McorePackage.Literals.NAMED_ELEMENT__NAME);
+        }
+    }
+
+    private void printTree(EObject object, int depth)
+    {
+        String indent = " ".repeat(depth * 2);
+
+        System.out.println(indent + object.eClass().getName() + " | feature: "
+            + (object.eContainingFeature() != null ? object.eContainingFeature().getName() : "root"));
+
+        for (EObject child : object.eContents())
+        {
+            printTree(child, depth + 1);
         }
     }
 }

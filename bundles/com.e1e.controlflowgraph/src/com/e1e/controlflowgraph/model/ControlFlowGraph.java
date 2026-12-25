@@ -46,7 +46,7 @@ public class ControlFlowGraph
      *
      * @param vertexSupplier the vertex supplier, can be {@code null}
      * @param edgeSupplier the edge supplier, can be {@code null}
-     * @param weighted the weighted
+     * @param weighted the weighted, never be {@code null}
      */
     public ControlFlowGraph(Supplier<CfgVertex> vertexSupplier, Supplier<CfgEdge> edgeSupplier, boolean weighted)
     {
@@ -57,7 +57,7 @@ public class ControlFlowGraph
      * Gets the vertex.
      *
      * @param element the element, can be {@code null}
-     * @return the vertex
+     * @return the vertex, never be {@code null}
      */
     public Optional<CfgVertex> getVertex(EObject element)
     {
@@ -71,7 +71,7 @@ public class ControlFlowGraph
     /**
      * Gets the entry.
      *
-     * @return the entry
+     * @return the entry, never be {@code null}
      */
     public CfgVertex getEntry()
     {
@@ -91,7 +91,7 @@ public class ControlFlowGraph
     /**
      * Gets the exit.
      *
-     * @return the exit
+     * @return the exit, never be {@code null}
      */
     public CfgVertex getExit()
     {
@@ -112,7 +112,7 @@ public class ControlFlowGraph
      * Adds the element vertex.
      *
      * @param element the element, cannot be {@code null}
-     * @return the cfg vertex
+     * @return the cfg vertex, never be {@code null}
      */
     public CfgVertex addElementVertex(EObject element)
     {
@@ -124,7 +124,7 @@ public class ControlFlowGraph
      *
      * @param element the element, cannot be {@code null}
      * @param type the type, cannot be {@code null}
-     * @return the cfg vertex
+     * @return the cfg vertex, never be {@code null}
      */
     public CfgVertex addElementVertex(EObject element, CfgVertexType type)
     {
@@ -138,7 +138,7 @@ public class ControlFlowGraph
      *
      * @param element the element, cannot be {@code null}
      * @param type the type, cannot be {@code null}
-     * @return the cfg vertex
+     * @return the cfg vertex, never be {@code null}
      */
     public CfgVertex addEmptyElementVertex(CfgVertexType type)
     {
@@ -152,7 +152,7 @@ public class ControlFlowGraph
      *
      * @param source the source, cannot be {@code null}
      * @param target the target, cannot be {@code null}
-     * @return the cfg edge
+     * @return the cfg edge, never be {@code null}
      */
     public CfgEdge addEdge(CfgVertex source, CfgVertex target)
     {
@@ -164,7 +164,7 @@ public class ControlFlowGraph
      *
      * @param source the source, cannot be {@code null}
      * @param target the target, cannot be {@code null}
-     * @return the cfg edge
+     * @return the cfg edge, never be {@code null}
      */
     public CfgEdge addEdge(CfgVertex source, CfgVertex target, CfgEdgeType type)
     {

@@ -10,15 +10,19 @@
  * Contributors:
  *     1C-Soft LLC - initial API and implementation
  *******************************************************************************/
-package com.e1e.controlflowgraph.build;
+package com.e1e.controlflowgraph.build.impl;
 
 import java.util.Collection;
 
+import com._1c.g5.v8.dt.bsl.model.DeclareStatement;
 import com._1c.g5.v8.dt.bsl.model.EmptyStatement;
 import com._1c.g5.v8.dt.bsl.model.Method;
 import com._1c.g5.v8.dt.bsl.model.Statement;
+import com.e1e.controlflowgraph.build.DeclareStatementProcessor;
+import com.e1e.controlflowgraph.build.ICfgBlockProcessor;
+import com.e1e.controlflowgraph.build.IStatementProcessorRegistry;
+import com.e1e.controlflowgraph.build.ICfgStatementProcessor;
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
-import com.e1e.controlflowgraph.build.processor.StatementProcessor;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 
@@ -28,42 +32,40 @@ import com.google.inject.Singleton;
  * @author Artem Samohvalov
  */
 @Singleton
-public class BlockProcessor
+public class CfgBlockProcessorImpl
+    implements ICfgBlockProcessor
 {
     private final IStatementProcessorRegistry registry;
+    private final DeclareStatementProcessor declareProcessor;
 
     @Inject
-    public BlockProcessor(IStatementProcessorRegistry registry)
+    public CfgBlockProcessorImpl(IStatementProcessorRegistry registry, DeclareStatementProcessor declareProcessor)
     {
         this.registry = registry;
+        this.declareProcessor = declareProcessor;
     }
 
-    /**
-     * Process.
-     *
-     * @param method the method, can be {@code null}
-     */
+    @Override
     public void process(Method method, CfgBuildContext context)
     {
         if (method == null)
             return;
 
-        process(method.allStatements(), context);
+        for (DeclareStatement declaration : method.getDeclareStatements())
+            declareProcessor.process(declaration, context);
+
+        process(method.getStatements(), context);
     }
 
-    /**
-     * Process.
-     *
-     * @param statements the statements, cannot be {@code null}
-     */
-    public void process(Collection<Statement> statements, CfgBuildContext context)
+    @Override
+    public void process(Collection<? extends Statement> statements, CfgBuildContext context)
     {
         for (Statement statement : statements)
         {
             if (statement instanceof EmptyStatement)
                 continue;
 
-            StatementProcessor statementProcessor = registry.getProcessor(statement.getClass());
+            ICfgStatementProcessor statementProcessor = registry.getProcessor(statement.getClass());
             statementProcessor.process(statement, context);
         }
     }
