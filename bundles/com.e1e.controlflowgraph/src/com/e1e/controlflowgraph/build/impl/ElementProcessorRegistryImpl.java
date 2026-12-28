@@ -24,6 +24,7 @@ import com._1c.g5.v8.dt.bsl.model.ForStatement;
 import com._1c.g5.v8.dt.bsl.model.IfPreprocessor;
 import com._1c.g5.v8.dt.bsl.model.IfStatement;
 import com._1c.g5.v8.dt.bsl.model.RaiseStatement;
+import com._1c.g5.v8.dt.bsl.model.RegionPreprocessor;
 import com._1c.g5.v8.dt.bsl.model.ReturnStatement;
 import com._1c.g5.v8.dt.bsl.model.TryExceptStatement;
 import com._1c.g5.v8.dt.bsl.model.WhileStatement;
@@ -37,6 +38,7 @@ import com.e1e.controlflowgraph.build.impl.processor.ForStatementProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.IfPreprocessorProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.IfStatementProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.RaiseStatementProcessor;
+import com.e1e.controlflowgraph.build.impl.processor.RegionPreprocessorProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.ReturnStatementProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.TryExceptStatementProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.WhileStatementProcessor;
@@ -61,7 +63,8 @@ public class ElementProcessorRegistryImpl
         BreakStatementProcessor breakProcessor, ReturnStatementProcessor returnProcessor,
         RaiseStatementProcessor raiseProcessor, ContinueStatementProcessor continueProcessor,
         ForEachStatementProcessor forEachProcessor, ForStatementProcessor forProcessor,
-        WhileStatementProcessor whileProcessor, ElementProcessorImpl elementProcessorImpl)
+        WhileStatementProcessor whileProcessor, RegionPreprocessorProcessor regionPreprocessor,
+        ElementProcessorImpl elementProcessorImpl)
     {
         set(IfStatement.class, ifProcessor);
         set(IfPreprocessor.class, ifPreprocessorProcessor);
@@ -73,6 +76,7 @@ public class ElementProcessorRegistryImpl
         set(ForEachStatement.class, forEachProcessor);
         set(ForStatement.class, forProcessor);
         set(WhileStatement.class, whileProcessor);
+        set(RegionPreprocessor.class, regionPreprocessor);
 
         defaultProcessor = elementProcessorImpl;
     }

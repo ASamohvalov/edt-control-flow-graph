@@ -24,6 +24,9 @@ import com._1c.g5.v8.dt.bsl.model.ForStatement;
 import com._1c.g5.v8.dt.bsl.model.IfPreprocessorStatement;
 import com._1c.g5.v8.dt.bsl.model.IfStatement;
 import com._1c.g5.v8.dt.bsl.model.RaiseStatement;
+import com._1c.g5.v8.dt.bsl.model.RegionPreprocessor;
+import com._1c.g5.v8.dt.bsl.model.RegionPreprocessorDeclareStatement;
+import com._1c.g5.v8.dt.bsl.model.RegionPreprocessorStatement;
 import com._1c.g5.v8.dt.bsl.model.ReturnStatement;
 import com._1c.g5.v8.dt.bsl.model.Statement;
 import com._1c.g5.v8.dt.bsl.model.TryExceptStatement;
@@ -32,13 +35,14 @@ import com.e1e.controlflowgraph.build.ICfgElementProcessorRegistry;
 import com.e1e.controlflowgraph.build.impl.ElementProcessorRegistryImpl;
 import com.e1e.controlflowgraph.build.impl.processor.BreakStatementProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.ContinueStatementProcessor;
+import com.e1e.controlflowgraph.build.impl.processor.ElementProcessorImpl;
 import com.e1e.controlflowgraph.build.impl.processor.ForEachStatementProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.ForStatementProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.IfPreprocessorProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.IfStatementProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.RaiseStatementProcessor;
+import com.e1e.controlflowgraph.build.impl.processor.RegionPreprocessorProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.ReturnStatementProcessor;
-import com.e1e.controlflowgraph.build.impl.processor.ElementProcessorImpl;
 import com.e1e.controlflowgraph.build.impl.processor.TryExceptStatementProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.WhileStatementProcessor;
 import com.e1e.controlflowgraph.internal.CfgModule;
@@ -119,6 +123,15 @@ public class ElementProcessorRegistryImplTest
     public void testReturnsWhileStatementProcessor()
     {
         assertTrue(registry.getProcessor(WhileStatement.class) instanceof WhileStatementProcessor);
+    }
+
+    @Test
+    public void testReturnsRegionPreprocessorProcessor()
+    {
+        assertTrue(registry.getProcessor(RegionPreprocessor.class) instanceof RegionPreprocessorProcessor);
+        assertTrue(registry.getProcessor(RegionPreprocessorStatement.class) instanceof RegionPreprocessorProcessor);
+        assertTrue(
+            registry.getProcessor(RegionPreprocessorDeclareStatement.class) instanceof RegionPreprocessorProcessor);
     }
 
     @Test
