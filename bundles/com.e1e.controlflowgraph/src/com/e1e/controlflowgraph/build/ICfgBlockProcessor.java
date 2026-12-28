@@ -31,7 +31,7 @@ public interface ICfgBlockProcessor
      * Process.
      *
      * @param method the method, can be {@code null}
-     * @param context the context
+     * @param context the context, cannot be {@code null}
      */
     void process(Method method, CfgBuildContext context);
 
@@ -39,7 +39,7 @@ public interface ICfgBlockProcessor
      * Process.
      *
      * @param statements the statements, cannot be {@code null}
-     * @param context the context
+     * @param context the context, cannot be {@code null}
      */
     void process(Collection<? extends EObject> elements, CfgBuildContext context);
 }

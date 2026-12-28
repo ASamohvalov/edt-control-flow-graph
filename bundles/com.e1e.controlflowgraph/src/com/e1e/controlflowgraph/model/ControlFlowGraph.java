@@ -12,6 +12,9 @@
  *******************************************************************************/
 package com.e1e.controlflowgraph.model;
 
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -27,6 +30,8 @@ public class ControlFlowGraph
     extends DirectedPseudograph<CfgVertex, CfgEdge>
 {
     private static final long serialVersionUID = 1L;
+
+    private final Map<EObject, CfgVertex> verticesByElement = new IdentityHashMap<>();
 
     private CfgVertex entry;
     private CfgVertex exit;
@@ -53,6 +58,46 @@ public class ControlFlowGraph
         super(vertexSupplier, edgeSupplier, weighted);
     }
 
+    @Override
+    public boolean addVertex(CfgVertex vertex)
+    {
+        Objects.requireNonNull(vertex);
+
+        Optional<EObject> element = vertex.getElement();
+
+        if (element.isPresent() && verticesByElement.containsKey(element.get()))
+        {
+            throw new IllegalArgumentException("Vertex for this EObject already exists");
+        }
+
+        boolean added = super.addVertex(vertex);
+
+        if (added)
+        {
+            element.ifPresent(e -> verticesByElement.put(e, vertex));
+        }
+
+        return added;
+    }
+
+    @Override
+    public boolean removeVertex(CfgVertex vertex)
+    {
+        boolean removed = super.removeVertex(vertex);
+
+        if (removed)
+        {
+            vertex.getElement().ifPresent(element -> {
+                if (verticesByElement.get(element) == vertex)
+                {
+                    verticesByElement.remove(element);
+                }
+            });
+        }
+
+        return removed;
+    }
+
     /**
      * Gets the vertex.
      *
@@ -62,10 +107,9 @@ public class ControlFlowGraph
     public Optional<CfgVertex> getVertex(EObject element)
     {
         if (element == null)
-        {
             return Optional.empty();
-        }
-        return vertexSet().stream().filter(vertex -> vertex.getElement().orElse(null) == element).findFirst();
+
+        return Optional.ofNullable(verticesByElement.get(element));
     }
 
     /**

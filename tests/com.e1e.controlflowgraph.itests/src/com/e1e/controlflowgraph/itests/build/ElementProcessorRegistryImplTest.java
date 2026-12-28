@@ -50,7 +50,7 @@ import com.google.inject.Injector;
  * 
  * @author Artem Samohvalov
  */
-public class StatementProcessorRegistryImplTest
+public class ElementProcessorRegistryImplTest
 {
     private ICfgElementProcessorRegistry registry;
 

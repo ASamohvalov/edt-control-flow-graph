@@ -12,7 +12,8 @@
  *******************************************************************************/
 package com.e1e.controlflowgraph.build.impl.processor;
 
-import com._1c.g5.v8.dt.bsl.model.Statement;
+import com._1c.g5.v8.dt.bsl.model.BreakStatement;
+import com.e1e.controlflowgraph.build.ICfgElementProcessor;
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
 import com.e1e.controlflowgraph.model.CfgVertex;
 import com.google.inject.Singleton;
@@ -24,12 +25,12 @@ import com.google.inject.Singleton;
  */
 @Singleton
 public class BreakStatementProcessor
-    extends AbstractJumpStatementProcessor
+    implements ICfgElementProcessor<BreakStatement>
 {
     @Override
-    public void process(Statement statement, CfgBuildContext context)
+    public void process(BreakStatement breakStatement, CfgBuildContext context)
     {
-        CfgVertex breakVertex = context.addVertex(statement);
+        CfgVertex breakVertex = context.addVertex(breakStatement);
         context.getLoopContext().addBreakSource(breakVertex);
         context.getFrontier().clearFlow();
     }

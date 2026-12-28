@@ -22,10 +22,9 @@ import com.e1e.controlflowgraph.model.CfgVertex;
  * 
  * @author Artem Samohvalov
  */
-public abstract class AbstractJumpStatementProcessor
-    implements ICfgElementProcessor<Statement>
+public abstract class AbstractJumpStatementProcessor<T extends Statement>
+    implements ICfgElementProcessor<T>
 {
-
     protected void processJumpToExit(Statement statement, CfgBuildContext context)
     {
         CfgVertex vertex = context.addVertex(statement);

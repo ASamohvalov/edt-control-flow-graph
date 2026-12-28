@@ -12,7 +12,8 @@
  *******************************************************************************/
 package com.e1e.controlflowgraph.build.impl.processor;
 
-import com._1c.g5.v8.dt.bsl.model.Statement;
+import com._1c.g5.v8.dt.bsl.model.ContinueStatement;
+import com.e1e.controlflowgraph.build.ICfgElementProcessor;
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
 import com.e1e.controlflowgraph.model.CfgEdgeType;
 import com.e1e.controlflowgraph.model.CfgVertex;
@@ -25,10 +26,10 @@ import com.google.inject.Singleton;
  */
 @Singleton
 public class ContinueStatementProcessor
-    extends AbstractJumpStatementProcessor
+    implements ICfgElementProcessor<ContinueStatement>
 {
     @Override
-    public void process(Statement statement, CfgBuildContext context)
+    public void process(ContinueStatement statement, CfgBuildContext context)
     {
         CfgVertex continueVertex = context.addVertex(statement);
 

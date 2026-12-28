@@ -12,7 +12,7 @@
  *******************************************************************************/
 package com.e1e.controlflowgraph.build.impl.processor;
 
-import com._1c.g5.v8.dt.bsl.model.Statement;
+import com._1c.g5.v8.dt.bsl.model.ReturnStatement;
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
 import com.google.inject.Singleton;
 
@@ -23,10 +23,10 @@ import com.google.inject.Singleton;
  */
 @Singleton
 public class ReturnStatementProcessor
-    extends AbstractJumpStatementProcessor
+    extends AbstractJumpStatementProcessor<ReturnStatement>
 {
     @Override
-    public void process(Statement statement, CfgBuildContext context)
+    public void process(ReturnStatement statement, CfgBuildContext context)
     {
         processJumpToExit(statement, context);
     }
