@@ -14,8 +14,10 @@ package com.e1e.controlflowgraph.itests.model;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EcoreFactory;
@@ -91,14 +93,56 @@ public class ControlFlowGraphTest
     }
 
     @Test
-    public void testGetVertexReturnsFirstVertexForDuplicatedElement()
+    public void testAddElementVertexRejectsDuplicatedElement()
     {
         EObject element = element();
+        CfgVertex vertex = graph.addElementVertex(element);
 
-        CfgVertex first = graph.addElementVertex(element);
-        graph.addElementVertex(element);
+        try
+        {
+            graph.addElementVertex(element);
+            fail("Duplicated element vertex must be rejected");
+        }
+        catch (IllegalArgumentException e)
+        {
+            // expected
+        }
 
-        assertSame("The first added vertex must win", first, graph.getVertex(element).orElse(null));
+        assertEquals("The graph must stay unchanged", 1, graph.vertexSet().size());
+        assertSame("The original vertex must stay resolvable", vertex, graph.getVertex(element).orElse(null));
+    }
+
+    @Test
+    public void testRemoveVertexUnregistersElement()
+    {
+        EObject element = element();
+        CfgVertex vertex = graph.addElementVertex(element);
+
+        graph.removeVertex(vertex);
+
+        assertTrue(graph.vertexSet().isEmpty());
+        assertFalse("Removed vertex must not be resolvable by element", graph.getVertex(element).isPresent());
+    }
+
+    @Test
+    public void testElementCanBeAddedAgainAfterRemoval()
+    {
+        EObject element = element();
+        graph.removeVertex(graph.addElementVertex(element));
+
+        CfgVertex newVertex = graph.addElementVertex(element);
+
+        assertSame("The index must be restored after removal", newVertex, graph.getVertex(element).orElse(null));
+    }
+
+    @Test
+    public void testEmptyVerticesAreNotIndexed()
+    {
+        CfgVertex first = graph.addEmptyElementVertex(CfgVertexType.ENTRY);
+        CfgVertex second = graph.addEmptyElementVertex(CfgVertexType.ENTRY);
+
+        assertNotSame(first, second);
+        assertEquals("Vertices without an element must not conflict", 2, graph.vertexSet().size());
     }
 
     @Test
