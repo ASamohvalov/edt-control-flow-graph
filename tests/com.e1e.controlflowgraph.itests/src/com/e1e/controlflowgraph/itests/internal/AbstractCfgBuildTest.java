@@ -15,16 +15,22 @@ package com.e1e.controlflowgraph.itests.internal;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
+import org.eclipse.core.runtime.CoreException;
 import org.eclipse.emf.ecore.EObject;
 
 import com._1c.g5.v8.dt.bsl.model.IfStatement;
 import com._1c.g5.v8.dt.bsl.model.LoopStatement;
 import com._1c.g5.v8.dt.bsl.model.Method;
+import com._1c.g5.v8.dt.bsl.model.PreprocessorItem;
+import com._1c.g5.v8.dt.bsl.model.PreprocessorItemDeclareStatement;
+import com._1c.g5.v8.dt.bsl.model.PreprocessorItemStatements;
 import com._1c.g5.v8.dt.bsl.model.Statement;
 import com.e1e.controlflowgraph.build.ControlFlowGraphBuilder;
+import com.e1e.controlflowgraph.internal.BlockCollector;
 import com.e1e.controlflowgraph.internal.CfgModule;
 import com.e1e.controlflowgraph.model.CfgEdgeType;
 import com.e1e.controlflowgraph.model.CfgVertex;
@@ -41,21 +47,24 @@ public abstract class AbstractCfgBuildTest
     extends AbstractSingleModuleTestBase
 {
     protected final ControlFlowGraphBuilder controlFlowGraphBuilder;
+    protected final BlockCollector blockCollector;
 
     public AbstractCfgBuildTest()
     {
         super();
 
         Injector injector = Guice.createInjector(new CfgModule());
+
         controlFlowGraphBuilder = injector.getInstance(ControlFlowGraphBuilder.class);
+        blockCollector = injector.getInstance(BlockCollector.class);
     }
 
-    public CfgVertex getVertex(ControlFlowGraph cfg, Method method, int index)
+    protected CfgVertex getVertex(ControlFlowGraph cfg, Method method, int index)
     {
         return getVertex(cfg, method.allStatements(), index);
     }
 
-    public CfgVertex getVertex(ControlFlowGraph cfg, List<? extends EObject> statements, int index)
+    protected CfgVertex getVertex(ControlFlowGraph cfg, List<? extends EObject> statements, int index)
     {
         assertTrue("Size smaller than the index, size: " + statements.size() + ", index: " + index,
             statements.size() > index);
@@ -71,7 +80,7 @@ public abstract class AbstractCfgBuildTest
         return firstInitVertex.get();
     }
 
-    public void assertGraphView(ControlFlowGraph cfg, Method method, GraphMap graphMap)
+    protected void assertGraphView(ControlFlowGraph cfg, Method method, GraphMap graphMap)
     {
         CfgVertex first = getVertex(cfg, method, graphMap.firstStatement());
         assertEdge(cfg, cfg.getEntry(), first, CfgEdgeType.DIRECT);
@@ -113,5 +122,26 @@ public abstract class AbstractCfgBuildTest
     protected <T extends LoopStatement> List<Statement> getLoopStatements(CfgVertex vertex)
     {
         return vertex.getElement(LoopStatement.class).get().getStatements();
+    }
+
+    protected Method load(String bsl) throws CoreException, IOException
+    {
+        loadProcedureCode(bsl);
+        return getAndAssertCommonMethod();
+    }
+
+    protected List<? extends EObject> getElementsFromItem(PreprocessorItem item)
+    {
+        if (item instanceof PreprocessorItemDeclareStatement declarations)
+        {
+            return declarations.getDeclareStatements();
+        }
+
+        if (item instanceof PreprocessorItemStatements statements)
+        {
+            return statements.getStatements();
+        }
+
+        return List.of();
     }
 }

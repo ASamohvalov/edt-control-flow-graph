@@ -14,11 +14,11 @@ package com.e1e.controlflowgraph.build.impl.processor;
 
 import java.util.List;
 
-import com._1c.g5.v8.dt.bsl.model.Statement;
 import com._1c.g5.v8.dt.bsl.model.TryExceptStatement;
 import com.e1e.controlflowgraph.build.ICfgBlockProcessor;
-import com.e1e.controlflowgraph.build.ICfgStatementProcessor;
+import com.e1e.controlflowgraph.build.ICfgElementProcessor;
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
+import com.e1e.controlflowgraph.internal.BlockCollector;
 import com.e1e.controlflowgraph.model.CfgVertex;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
@@ -31,25 +31,25 @@ import com.google.inject.Singleton;
  */
 @Singleton
 public class TryExceptStatementProcessor
-    implements ICfgStatementProcessor
+    implements ICfgElementProcessor<TryExceptStatement>
 {
     private final Provider<ICfgBlockProcessor> blockProcessor;
+    private final BlockCollector blockCollector;
 
     @Inject
-    public TryExceptStatementProcessor(Provider<ICfgBlockProcessor> blockProcessor)
+    public TryExceptStatementProcessor(Provider<ICfgBlockProcessor> blockProcessor, BlockCollector blockCollector)
     {
         this.blockProcessor = blockProcessor;
+        this.blockCollector = blockCollector;
     }
 
     @Override
-    public void process(Statement statement, CfgBuildContext context)
+    public void process(TryExceptStatement tryExceptStatement, CfgBuildContext context)
     {
-        TryExceptStatement tryExceptStatement = (TryExceptStatement)statement;
-
         context.addVertex(tryExceptStatement);
 
         context.getExceptionContext().begin();
-        blockProcessor.get().process(tryExceptStatement.getTryStatements(), context);
+        blockProcessor.get().process(blockCollector.collect(tryExceptStatement.getTryStatements()), context);
         List<CfgVertex> trySources = context.getExceptionContext().end();
 
         CfgBuildContext normalPath = context.fork();
@@ -57,7 +57,7 @@ public class TryExceptStatementProcessor
 
         CfgBuildContext exceptPath = context.fork();
         context.getExceptionContext().flushTo(exceptPath.getFrontier(), trySources);
-        blockProcessor.get().process(tryExceptStatement.getExceptStatements(), exceptPath);
+        blockProcessor.get().process(blockCollector.collect(tryExceptStatement.getExceptStatements()), exceptPath);
 
         context.getFrontier().clearFlow();
         context.getFrontier().mergeFrom(normalPath.getFrontier());

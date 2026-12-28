@@ -15,55 +15,56 @@ package com.e1e.controlflowgraph.build.impl;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.eclipse.emf.ecore.EObject;
+
 import com._1c.g5.v8.dt.bsl.model.BreakStatement;
 import com._1c.g5.v8.dt.bsl.model.ContinueStatement;
 import com._1c.g5.v8.dt.bsl.model.ForEachStatement;
 import com._1c.g5.v8.dt.bsl.model.ForStatement;
-import com._1c.g5.v8.dt.bsl.model.IfPreprocessorStatement;
+import com._1c.g5.v8.dt.bsl.model.IfPreprocessor;
 import com._1c.g5.v8.dt.bsl.model.IfStatement;
 import com._1c.g5.v8.dt.bsl.model.RaiseStatement;
 import com._1c.g5.v8.dt.bsl.model.ReturnStatement;
-import com._1c.g5.v8.dt.bsl.model.Statement;
 import com._1c.g5.v8.dt.bsl.model.TryExceptStatement;
 import com._1c.g5.v8.dt.bsl.model.WhileStatement;
-import com.e1e.controlflowgraph.build.IStatementProcessorRegistry;
-import com.e1e.controlflowgraph.build.ICfgStatementProcessor;
+import com.e1e.controlflowgraph.build.ICfgElementProcessor;
+import com.e1e.controlflowgraph.build.ICfgElementProcessorRegistry;
 import com.e1e.controlflowgraph.build.impl.processor.BreakStatementProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.ContinueStatementProcessor;
+import com.e1e.controlflowgraph.build.impl.processor.ElementProcessorImpl;
 import com.e1e.controlflowgraph.build.impl.processor.ForEachStatementProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.ForStatementProcessor;
-import com.e1e.controlflowgraph.build.impl.processor.IfPreprocessorStatementProcessor;
+import com.e1e.controlflowgraph.build.impl.processor.IfPreprocessorProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.IfStatementProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.RaiseStatementProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.ReturnStatementProcessor;
-import com.e1e.controlflowgraph.build.impl.processor.StatementProcessorImpl;
 import com.e1e.controlflowgraph.build.impl.processor.TryExceptStatementProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.WhileStatementProcessor;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 
 /**
- * Registry of statement processors.
+ * Registry of element processors.
  *
  * @author Artem Samohvalov
  */
 @Singleton
-public class StatementProcessorRegistryImpl
-    implements IStatementProcessorRegistry
+public class ElementProcessorRegistryImpl
+    implements ICfgElementProcessorRegistry
 {
-    private final Map<Class<? extends Statement>, ICfgStatementProcessor> PROCESSORS = new HashMap<>();
-    private final StatementProcessorImpl defaultProcessor;
+    private final Map<Class<? extends EObject>, ICfgElementProcessor<?>> PROCESSORS = new HashMap<>();
+    private final ElementProcessorImpl defaultProcessor;
 
     @Inject
-    public StatementProcessorRegistryImpl(IfStatementProcessor ifProcessor,
-        IfPreprocessorStatementProcessor ifPreprocessorProcessor, TryExceptStatementProcessor tryExceptProcessor,
+    public ElementProcessorRegistryImpl(IfStatementProcessor ifProcessor,
+        IfPreprocessorProcessor ifPreprocessorProcessor, TryExceptStatementProcessor tryExceptProcessor,
         BreakStatementProcessor breakProcessor, ReturnStatementProcessor returnProcessor,
         RaiseStatementProcessor raiseProcessor, ContinueStatementProcessor continueProcessor,
         ForEachStatementProcessor forEachProcessor, ForStatementProcessor forProcessor,
-        WhileStatementProcessor whileProcessor, StatementProcessorImpl statementProcessorImpl)
+        WhileStatementProcessor whileProcessor, ElementProcessorImpl elementProcessorImpl)
     {
         set(IfStatement.class, ifProcessor);
-        set(IfPreprocessorStatement.class, ifPreprocessorProcessor);
+        set(IfPreprocessor.class, ifPreprocessorProcessor);
         set(TryExceptStatement.class, tryExceptProcessor);
         set(BreakStatement.class, breakProcessor);
         set(ReturnStatement.class, returnProcessor);
@@ -73,7 +74,7 @@ public class StatementProcessorRegistryImpl
         set(ForStatement.class, forProcessor);
         set(WhileStatement.class, whileProcessor);
 
-        defaultProcessor = statementProcessorImpl;
+        defaultProcessor = elementProcessorImpl;
     }
 
     /**
@@ -82,13 +83,14 @@ public class StatementProcessorRegistryImpl
      * @param statement the statement, can be {@code null}
      * @return the processor, never be {@code null}
      */
+    @SuppressWarnings("unchecked")
     @Override
-    public ICfgStatementProcessor getProcessor(Statement statement)
+    public <T extends EObject> ICfgElementProcessor<? super T> getProcessor(EObject element)
     {
-        if (statement == null)
+        if (element == null)
             return defaultProcessor;
 
-        return getProcessor(statement.getClass());
+        return getProcessor((Class<T>)element.getClass());
     }
 
     /**
@@ -98,17 +100,17 @@ public class StatementProcessorRegistryImpl
      * @return the processor, never be {@code null}
      */
     @Override
-    public ICfgStatementProcessor getProcessor(Class<? extends Statement> clazz)
+    public <T extends EObject> ICfgElementProcessor<? super T> getProcessor(Class<T> clazz)
     {
         if (clazz == null)
             return defaultProcessor;
 
-        ICfgStatementProcessor bestProcessor = defaultProcessor;
         Class<?> bestClass = null;
+        ICfgElementProcessor<?> bestProcessor = defaultProcessor;
 
-        for (Map.Entry<Class<? extends Statement>, ICfgStatementProcessor> entry : PROCESSORS.entrySet())
+        for (Map.Entry<Class<? extends EObject>, ICfgElementProcessor<?>> entry : PROCESSORS.entrySet())
         {
-            Class<? extends Statement> registeredClass = entry.getKey();
+            Class<? extends EObject> registeredClass = entry.getKey();
 
             if (!registeredClass.isAssignableFrom(clazz))
                 continue;
@@ -120,11 +122,17 @@ public class StatementProcessorRegistryImpl
             }
         }
 
-        return bestProcessor;
+        return cast(bestProcessor);
     }
 
-    private <T extends Statement> void set(Class<T> statementClass, ICfgStatementProcessor processor)
+    private <T extends EObject> void set(Class<T> statementClass, ICfgElementProcessor<? super T> processor)
     {
         PROCESSORS.put(statementClass, processor);
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T extends EObject> ICfgElementProcessor<? super T> cast(ICfgElementProcessor<?> processor)
+    {
+        return (ICfgElementProcessor<? super T>)processor;
     }
 }

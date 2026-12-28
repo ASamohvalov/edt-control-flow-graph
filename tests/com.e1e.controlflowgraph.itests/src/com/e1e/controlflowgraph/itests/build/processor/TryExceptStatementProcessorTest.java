@@ -12,12 +12,17 @@
  *******************************************************************************/
 package com.e1e.controlflowgraph.itests.build.processor;
 
+import static org.junit.Assert.assertTrue;
+
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 import org.eclipse.core.runtime.CoreException;
+import org.eclipse.emf.ecore.EObject;
 import org.junit.Test;
 
+import com._1c.g5.v8.dt.bsl.model.IfPreprocessorStatement;
 import com._1c.g5.v8.dt.bsl.model.IfStatement;
 import com._1c.g5.v8.dt.bsl.model.Method;
 import com._1c.g5.v8.dt.bsl.model.Statement;
@@ -570,6 +575,72 @@ public class TryExceptStatementProcessorTest
         assertEdge(cfg, conditional, after, CfgEdgeType.FALSE_BRANCH);
 
         assertEdge(cfg, exceptFirst, after, CfgEdgeType.DIRECT);
+    }
+
+    @Test
+    public void testPreprocessorInTryBlock() throws CoreException, IOException
+    {
+        String bsl = """
+            Try
+                #If Server Then
+                #EndIf
+                A = 1;
+            Except
+                A = 2;
+            EndTry;
+            """;
+
+        loadProcedureCode(bsl);
+
+        Method method = getCommonMethod().get();
+        ControlFlowGraph cfg = controlFlowGraphBuilder.build(method);
+
+        TryExceptStatement tryStatement = (TryExceptStatement)method.allStatements().get(0);
+        IfPreprocessorStatement preprocessor = (IfPreprocessorStatement)tryStatement.getTryStatements().get(0);
+        EObject trailing = getElementsFromItem(preprocessor.getItemAfter()).get(0);
+
+        CfgVertex tryVertex = cfg.getVertex(tryStatement).get();
+        CfgVertex preprocessorVertex = cfg.getVertex(preprocessor.getIfPart()).get();
+
+        Optional<CfgVertex> trailingVertex = cfg.getVertex(trailing);
+        assertTrue("Statement after #EndIf must be a vertex", trailingVertex.isPresent());
+
+        assertEdge(cfg, tryVertex, preprocessorVertex, CfgEdgeType.DIRECT);
+        assertEdge(cfg, preprocessorVertex, trailingVertex.get(), CfgEdgeType.TRUE_BRANCH);
+        assertEdge(cfg, preprocessorVertex, trailingVertex.get(), CfgEdgeType.FALSE_BRANCH);
+        assertEdge(cfg, trailingVertex.get(), cfg.getExit(), CfgEdgeType.DIRECT);
+        assertNoEdge(cfg, preprocessorVertex, trailingVertex.get(), CfgEdgeType.EXCEPTION);
+    }
+
+    @Test
+    public void testPreprocessorInExceptBlock() throws CoreException, IOException
+    {
+        String bsl = """
+            Try
+                A = 1;
+            Except
+                #If Server Then
+                #EndIf
+                A = 2;
+            EndTry;
+            """;
+
+        loadProcedureCode(bsl);
+
+        Method method = getCommonMethod().get();
+        ControlFlowGraph cfg = controlFlowGraphBuilder.build(method);
+
+        TryExceptStatement tryStatement = (TryExceptStatement)method.allStatements().get(0);
+        IfPreprocessorStatement preprocessor = (IfPreprocessorStatement)tryStatement.getExceptStatements().get(0);
+        EObject trailing = getElementsFromItem(preprocessor.getItemAfter()).get(0);
+
+        CfgVertex preprocessorVertex = cfg.getVertex(preprocessor.getIfPart()).get();
+
+        Optional<CfgVertex> trailingVertex = cfg.getVertex(trailing);
+        assertTrue("Statement after #EndIf must be a vertex", trailingVertex.isPresent());
+
+        assertEdge(cfg, preprocessorVertex, trailingVertex.get(), CfgEdgeType.TRUE_BRANCH);
+        assertEdge(cfg, trailingVertex.get(), cfg.getExit(), CfgEdgeType.DIRECT);
     }
 
     private List<Statement> getTryStatements(CfgVertex vertex)

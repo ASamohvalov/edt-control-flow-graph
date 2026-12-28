@@ -12,10 +12,8 @@
  *******************************************************************************/
 package com.e1e.controlflowgraph.build.impl.processor;
 
-import com._1c.g5.v8.dt.bsl.model.ForStatement;
-import com._1c.g5.v8.dt.bsl.model.Statement;
 import com.e1e.controlflowgraph.build.ICfgBlockProcessor;
-import com.e1e.controlflowgraph.build.context.CfgBuildContext;
+import com.e1e.controlflowgraph.internal.BlockCollector;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
@@ -30,15 +28,8 @@ public class ForStatementProcessor
     extends AbstractLoopStatementProcessor
 {
     @Inject
-    public ForStatementProcessor(Provider<ICfgBlockProcessor> blockProcessor)
+    public ForStatementProcessor(Provider<ICfgBlockProcessor> blockProcessor, BlockCollector blockCollector)
     {
-        super(blockProcessor);
-    }
-
-    @Override
-    public void process(Statement statement, CfgBuildContext context)
-    {
-        ForStatement forStatement = (ForStatement)statement;
-        processLoop(forStatement, context);
+        super(blockProcessor, blockCollector);
     }
 }

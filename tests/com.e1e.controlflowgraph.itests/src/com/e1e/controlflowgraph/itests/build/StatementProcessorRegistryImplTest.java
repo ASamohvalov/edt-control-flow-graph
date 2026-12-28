@@ -28,17 +28,17 @@ import com._1c.g5.v8.dt.bsl.model.ReturnStatement;
 import com._1c.g5.v8.dt.bsl.model.Statement;
 import com._1c.g5.v8.dt.bsl.model.TryExceptStatement;
 import com._1c.g5.v8.dt.bsl.model.WhileStatement;
-import com.e1e.controlflowgraph.build.IStatementProcessorRegistry;
-import com.e1e.controlflowgraph.build.impl.StatementProcessorRegistryImpl;
+import com.e1e.controlflowgraph.build.ICfgElementProcessorRegistry;
+import com.e1e.controlflowgraph.build.impl.ElementProcessorRegistryImpl;
 import com.e1e.controlflowgraph.build.impl.processor.BreakStatementProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.ContinueStatementProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.ForEachStatementProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.ForStatementProcessor;
-import com.e1e.controlflowgraph.build.impl.processor.IfPreprocessorStatementProcessor;
+import com.e1e.controlflowgraph.build.impl.processor.IfPreprocessorProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.IfStatementProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.RaiseStatementProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.ReturnStatementProcessor;
-import com.e1e.controlflowgraph.build.impl.processor.StatementProcessorImpl;
+import com.e1e.controlflowgraph.build.impl.processor.ElementProcessorImpl;
 import com.e1e.controlflowgraph.build.impl.processor.TryExceptStatementProcessor;
 import com.e1e.controlflowgraph.build.impl.processor.WhileStatementProcessor;
 import com.e1e.controlflowgraph.internal.CfgModule;
@@ -46,19 +46,19 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 
 /**
- * The test for {@link StatementProcessorRegistryImpl}
+ * The test for {@link ElementProcessorRegistryImpl}
  * 
  * @author Artem Samohvalov
  */
 public class StatementProcessorRegistryImplTest
 {
-    private IStatementProcessorRegistry registry;
+    private ICfgElementProcessorRegistry registry;
 
     @Before
     public void setUp()
     {
         Injector injector = Guice.createInjector(new CfgModule());
-        registry = injector.getInstance(IStatementProcessorRegistry.class);
+        registry = injector.getInstance(ICfgElementProcessorRegistry.class);
     }
 
     @Test
@@ -70,7 +70,7 @@ public class StatementProcessorRegistryImplTest
     @Test
     public void testReturnsIfPreprocessorStatementProcessor()
     {
-        assertTrue(registry.getProcessor(IfPreprocessorStatement.class) instanceof IfPreprocessorStatementProcessor);
+        assertTrue(registry.getProcessor(IfPreprocessorStatement.class) instanceof IfPreprocessorProcessor);
     }
 
     @Test
@@ -124,6 +124,6 @@ public class StatementProcessorRegistryImplTest
     @Test
     public void testReturnsStatementProcessor()
     {
-        assertTrue(registry.getProcessor(Statement.class) instanceof StatementProcessorImpl);
+        assertTrue(registry.getProcessor(Statement.class) instanceof ElementProcessorImpl);
     }
 }

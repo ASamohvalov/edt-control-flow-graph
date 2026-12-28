@@ -12,14 +12,14 @@
  *******************************************************************************/
 package com.e1e.controlflowgraph.build;
 
-import com._1c.g5.v8.dt.bsl.model.Statement;
+import org.eclipse.emf.ecore.EObject;
 
 /**
  * The Interface IStatementProcessorRegistry.
  *
  * @author Artem Samohvalov
  */
-public interface IStatementProcessorRegistry
+public interface ICfgElementProcessorRegistry
 {
 
     /**
@@ -28,7 +28,7 @@ public interface IStatementProcessorRegistry
      * @param statement the statement, can be {@code null}
      * @return the processor, never be {@code null}
      */
-    ICfgStatementProcessor getProcessor(Statement statement);
+    <T extends EObject> ICfgElementProcessor<? super T> getProcessor(EObject element);
 
     /**
      * Gets the processor.
@@ -36,5 +36,5 @@ public interface IStatementProcessorRegistry
      * @param clazz the class extends Statement, can be {@code null}
      * @return the processor, never be {@code null}
      */
-    ICfgStatementProcessor getProcessor(Class<? extends Statement> statement);
+    <T extends EObject> ICfgElementProcessor<? super T> getProcessor(Class<T> element);
 }

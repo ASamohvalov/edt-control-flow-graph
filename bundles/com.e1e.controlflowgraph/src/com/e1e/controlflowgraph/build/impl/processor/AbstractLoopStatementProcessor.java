@@ -16,9 +16,10 @@ import java.util.List;
 
 import com._1c.g5.v8.dt.bsl.model.LoopStatement;
 import com.e1e.controlflowgraph.build.ICfgBlockProcessor;
-import com.e1e.controlflowgraph.build.ICfgStatementProcessor;
+import com.e1e.controlflowgraph.build.ICfgElementProcessor;
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
 import com.e1e.controlflowgraph.build.context.CfgBuildLoopContext;
+import com.e1e.controlflowgraph.internal.BlockCollector;
 import com.e1e.controlflowgraph.model.CfgEdgeType;
 import com.e1e.controlflowgraph.model.CfgVertex;
 import com.google.inject.Provider;
@@ -29,16 +30,19 @@ import com.google.inject.Provider;
  * @author Artem Samohvalov
  */
 public abstract class AbstractLoopStatementProcessor
-    implements ICfgStatementProcessor
+    implements ICfgElementProcessor<LoopStatement>
 {
     private final Provider<ICfgBlockProcessor> blockProcessor;
+    private final BlockCollector blockCollector;
 
-    public AbstractLoopStatementProcessor(Provider<ICfgBlockProcessor> blockProcessor)
+    public AbstractLoopStatementProcessor(Provider<ICfgBlockProcessor> blockProcessor, BlockCollector blockCollector)
     {
         this.blockProcessor = blockProcessor;
+        this.blockCollector = blockCollector;
     }
 
-    protected void processLoop(LoopStatement loopStatement, CfgBuildContext context)
+    @Override
+    public void process(LoopStatement loopStatement, CfgBuildContext context)
     {
         CfgVertex loopVertex = context.addVertex(loopStatement);
         CfgBuildContext truePath = context.fork();
@@ -48,7 +52,7 @@ public abstract class AbstractLoopStatementProcessor
 
         truePath.getFrontier().addPendingEdge(loopVertex, CfgEdgeType.TRUE_BRANCH);
 
-        blockProcessor.get().process(loopStatement.getStatements(), truePath);
+        blockProcessor.get().process(blockCollector.collect(loopStatement.getStatements()), truePath);
 
         truePath.getFrontier().connectTo(loopVertex, CfgEdgeType.JUMP); // connect last vertex with loop start
         List<CfgVertex> breakSources = loops.exit();

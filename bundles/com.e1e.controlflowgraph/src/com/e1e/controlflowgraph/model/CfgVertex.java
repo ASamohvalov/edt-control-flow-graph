@@ -63,6 +63,7 @@ public class CfgVertex
 
     /**
      * Gets the element.
+     * the element can be: Statement, DeclareStatement, Conditional, PreprocessorIfConditional
      *
      * @return the element, cannot be {@code null}
      */

@@ -36,17 +36,57 @@ public class BlockCollector
 {
 
     /**
-     * Collect the block statements.
+     * Collect the block elements.
      *
-     * @param block the block, cannot be {@code null}
+     * @param block the block, can be {@code null}
      * @return the list, never be {@code null}
      */
     public List<EObject> collect(Block block)
     {
+        if (block == null)
+            return List.of();
+
         List<EObject> result = new ArrayList<>();
 
         collectElements(block.getDeclareStatements(), result);
         collectElements(block.getStatements(), result);
+
+        return result;
+    }
+
+    /**
+     * Collect the block elements.
+     *
+     * @param elements the elements, cannot be {@code null}
+     * @return the list, never be {@code null}
+     */
+    public List<EObject> collect(List<? extends EObject> elements)
+    {
+        List<EObject> result = new ArrayList<>();
+        collectElements(elements, result);
+        return result;
+    }
+
+    /**
+     * Collect the preprocessor item elements.
+     *
+     * @param item the item, can be {@code null}
+     */
+    public List<EObject> collectItem(PreprocessorItem item)
+    {
+        if (item == null)
+            return List.of();
+
+        List<EObject> result = new ArrayList<>();
+
+        if (item instanceof PreprocessorItemStatements statements)
+        {
+            collectElements(statements.getStatements(), result);
+        }
+        if (item instanceof PreprocessorItemDeclareStatement declarations)
+        {
+            collectElements(declarations.getDeclareStatements(), result);
+        }
 
         return result;
     }
@@ -58,28 +98,12 @@ public class BlockCollector
             if (element instanceof Preprocessor preprocessor)
             {
                 result.add(preprocessor);
-                collectItemAfter(preprocessor.getItemAfter(), result);
+                result.addAll(collectItem(preprocessor.getItemAfter()));
             }
             else if (element instanceof Statement || element instanceof DeclareStatement)
             {
                 result.add(element);
             }
-        }
-    }
-
-    private void collectItemAfter(PreprocessorItem item, List<EObject> result)
-    {
-        if (item == null)
-            return;
-
-        if (item instanceof PreprocessorItemDeclareStatement declarations)
-        {
-            collectElements(declarations.getDeclareStatements(), result);
-        }
-
-        if (item instanceof PreprocessorItemStatements statements)
-        {
-            collectElements(statements.getStatements(), result);
         }
     }
 }

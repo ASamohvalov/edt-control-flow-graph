@@ -12,7 +12,8 @@
  *******************************************************************************/
 package com.e1e.controlflowgraph.build;
 
-import com._1c.g5.v8.dt.bsl.model.Statement;
+import org.eclipse.emf.ecore.EObject;
+
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
 
 /**
@@ -20,7 +21,7 @@ import com.e1e.controlflowgraph.build.context.CfgBuildContext;
  *
  * @author Artem Samohvalov
  */
-public interface ICfgStatementProcessor
+public interface ICfgElementProcessor<T extends EObject>
 {
     /**
      * Processes the statement.
@@ -28,5 +29,5 @@ public interface ICfgStatementProcessor
      * @param statement the statement to process, cannot be {@code null}
      * @param context the build context, cannot be {@code null}
      */
-    void process(Statement statement, CfgBuildContext context);
+    void process(T element, CfgBuildContext context);
 }

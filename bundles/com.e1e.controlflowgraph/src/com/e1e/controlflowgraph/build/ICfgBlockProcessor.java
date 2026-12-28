@@ -14,8 +14,9 @@ package com.e1e.controlflowgraph.build;
 
 import java.util.Collection;
 
+import org.eclipse.emf.ecore.EObject;
+
 import com._1c.g5.v8.dt.bsl.model.Method;
-import com._1c.g5.v8.dt.bsl.model.Statement;
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
 
 /**
@@ -40,5 +41,5 @@ public interface ICfgBlockProcessor
      * @param statements the statements, cannot be {@code null}
      * @param context the context
      */
-    void process(Collection<? extends Statement> statements, CfgBuildContext context);
+    void process(Collection<? extends EObject> elements, CfgBuildContext context);
 }

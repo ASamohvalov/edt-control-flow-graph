@@ -92,16 +92,6 @@ public class ExampleCheck
 //            printTree(statement, 0);
 //        }
 
-        System.out.println("getStatements: " + method.getStatements().size());
-        System.out.println("allStatements: " + method.allStatements().size());
-
-        System.out.println("getDeclareStatements: " + method.getDeclareStatements().size());
-
-        System.out.println("allDeclareStatements: " + method.allDeclareStatements().size());
-
-        System.out.println("method eContents: " + method.eContents());
-        System.out.println("method eAllContents: " + method.eAllContents());
-
         method.getDeclareStatements();
         if (!Character.isUpperCase(method.getName().charAt(0)))
         {

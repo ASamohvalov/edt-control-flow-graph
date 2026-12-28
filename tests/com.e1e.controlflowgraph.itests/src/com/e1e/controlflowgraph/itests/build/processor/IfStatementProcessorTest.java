@@ -12,18 +12,23 @@
  *******************************************************************************/
 package com.e1e.controlflowgraph.itests.build.processor;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import org.eclipse.core.runtime.CoreException;
+import org.eclipse.emf.ecore.EObject;
 import org.junit.Test;
 
 import com._1c.g5.v8.dt.bsl.model.Conditional;
+import com._1c.g5.v8.dt.bsl.model.IfPreprocessorStatement;
 import com._1c.g5.v8.dt.bsl.model.IfStatement;
 import com._1c.g5.v8.dt.bsl.model.Method;
+import com._1c.g5.v8.dt.bsl.model.Preprocessor;
 import com._1c.g5.v8.dt.bsl.model.Statement;
 import com.e1e.controlflowgraph.build.impl.processor.IfStatementProcessor;
 import com.e1e.controlflowgraph.itests.internal.AbstractCfgBuildTest;
@@ -566,4 +571,157 @@ public class IfStatementProcessorTest
         assertEdge(cfg, thenVertex, afterIfVertex, CfgEdgeType.DIRECT);
         assertEdge(cfg, elseVertex, afterIfVertex, CfgEdgeType.DIRECT);
     }
+
+    @Test
+    public void testPreprocessorInThenBranch() throws CoreException, IOException
+    {
+        String bsl = """
+            If A = 1 Then
+                #If Server Then
+                #EndIf
+                A = 2;
+            EndIf
+            """;
+
+        loadProcedureCode(bsl);
+
+        Method method = getCommonMethod().get();
+        ControlFlowGraph cfg = controlFlowGraphBuilder.build(method);
+
+        IfStatement ifStatement = (IfStatement)method.allStatements().get(0);
+        EObject preprocessor = ifStatement.getIfPart().getStatements().get(0);
+        EObject trailing = getElementsFromItem(((Preprocessor)preprocessor).getItemAfter()).get(0);
+
+        CfgVertex conditionVertex = cfg.getVertex(ifStatement.getIfPart()).get();
+        CfgVertex preprocessorVertex = cfg.getVertex(((IfPreprocessorStatement)preprocessor).getIfPart()).get();
+
+        Optional<CfgVertex> trailingVertex = cfg.getVertex(trailing);
+        assertTrue("Statement after #EndIf must be a vertex", trailingVertex.isPresent());
+
+        assertEdge(cfg, conditionVertex, preprocessorVertex, CfgEdgeType.TRUE_BRANCH);
+        assertEdge(cfg, trailingVertex.get(), cfg.getExit(), CfgEdgeType.DIRECT);
+    }
+
+    @Test
+    public void testPreprocessorInElseBranch() throws CoreException, IOException
+    {
+        String bsl = """
+            If A = 1 Then
+                A = 2;
+            Else
+                #If Server Then
+                #EndIf
+                A = 3;
+            EndIf
+            """;
+
+        loadProcedureCode(bsl);
+
+        Method method = getCommonMethod().get();
+        ControlFlowGraph cfg = controlFlowGraphBuilder.build(method);
+
+        IfStatement ifStatement = (IfStatement)method.allStatements().get(0);
+        EObject preprocessor = ifStatement.getElseStatements().get(0);
+        EObject trailing = getElementsFromItem(((Preprocessor)preprocessor).getItemAfter()).get(0);
+
+        CfgVertex conditionVertex = cfg.getVertex(ifStatement.getIfPart()).get();
+        CfgVertex preprocessorVertex = cfg.getVertex(((IfPreprocessorStatement)preprocessor).getIfPart()).get();
+
+        Optional<CfgVertex> trailingVertex = cfg.getVertex(trailing);
+        assertTrue("Statement after #EndIf must be a vertex", trailingVertex.isPresent());
+
+        assertEdge(cfg, conditionVertex, preprocessorVertex, CfgEdgeType.FALSE_BRANCH);
+        assertEdge(cfg, trailingVertex.get(), cfg.getExit(), CfgEdgeType.DIRECT);
+    }
+
+    @Test
+    public void testTwoStatementsAfterPreprocessorInThenBranch() throws CoreException, IOException
+    {
+        String bsl = """
+            If A = 1 Then
+                #If Server Then
+                #EndIf
+                A = 2;
+                A = 3;
+            EndIf
+            """;
+
+        loadProcedureCode(bsl);
+
+        Method method = getCommonMethod().get();
+        ControlFlowGraph cfg = controlFlowGraphBuilder.build(method);
+
+        IfStatement ifStatement = (IfStatement)method.allStatements().get(0);
+        EObject preprocessor = ifStatement.getIfPart().getStatements().get(0);
+        List<? extends EObject> trailing = getElementsFromItem(((Preprocessor)preprocessor).getItemAfter());
+
+        assertEquals("Both statements after #EndIf must be collected", 2, trailing.size());
+
+        CfgVertex firstVertex = cfg.getVertex(trailing.get(0)).get();
+        CfgVertex secondVertex = cfg.getVertex(trailing.get(1)).get();
+
+        assertEdge(cfg, firstVertex, secondVertex, CfgEdgeType.DIRECT);
+        assertEdge(cfg, secondVertex, cfg.getExit(), CfgEdgeType.DIRECT);
+    }
+
+    @Test
+    public void testPreprocessorBodyInThenBranch() throws CoreException, IOException
+    {
+        String bsl = """
+            If A = 1 Then
+                #If Server Then
+                    A = 2;
+                #EndIf
+            EndIf
+            """;
+
+        loadProcedureCode(bsl);
+
+        Method method = getCommonMethod().get();
+        ControlFlowGraph cfg = controlFlowGraphBuilder.build(method);
+
+        IfStatement ifStatement = (IfStatement)method.allStatements().get(0);
+        IfPreprocessorStatement preprocessor = (IfPreprocessorStatement)ifStatement.getIfPart().getStatements().get(0);
+
+        Statement body = (Statement)blockCollector.collectItem(preprocessor.getIfPart().getItem()).get(0);
+
+        CfgVertex conditionVertex = cfg.getVertex(ifStatement.getIfPart()).get();
+        CfgVertex preprocessorVertex = cfg.getVertex(preprocessor.getIfPart()).get();
+        CfgVertex bodyVertex = cfg.getVertex(body).get();
+
+        assertEdge(cfg, conditionVertex, preprocessorVertex, CfgEdgeType.TRUE_BRANCH);
+        assertEdge(cfg, preprocessorVertex, bodyVertex, CfgEdgeType.TRUE_BRANCH);
+        assertEdge(cfg, bodyVertex, cfg.getExit(), CfgEdgeType.DIRECT);
+    }
+
+    @Test
+    public void testIfInsidePreprocessorInThenBranch() throws CoreException, IOException
+    {
+        String bsl = """
+            If A = 1 Then
+                #If Server Then
+                    If A = 2 Then
+                        A = 3;
+                    EndIf;
+                #EndIf
+            EndIf
+            """;
+
+        loadProcedureCode(bsl);
+
+        Method method = getCommonMethod().get();
+        ControlFlowGraph cfg = controlFlowGraphBuilder.build(method);
+
+        IfStatement outerIf = (IfStatement)method.allStatements().get(0);
+        IfPreprocessorStatement preprocessor = (IfPreprocessorStatement)outerIf.getIfPart().getStatements().get(0);
+        IfStatement innerIf = (IfStatement)blockCollector.collectItem(preprocessor.getIfPart().getItem()).get(0);
+
+        CfgVertex preprocessorVertex = cfg.getVertex(preprocessor.getIfPart()).get();
+        CfgVertex innerConditionVertex = cfg.getVertex(innerIf.getIfPart()).get();
+        CfgVertex innerBodyVertex = cfg.getVertex(innerIf.getIfPart().getStatements().get(0)).get();
+
+        assertEdge(cfg, preprocessorVertex, innerConditionVertex, CfgEdgeType.TRUE_BRANCH);
+        assertEdge(cfg, innerConditionVertex, innerBodyVertex, CfgEdgeType.TRUE_BRANCH);
+    }
+
 }

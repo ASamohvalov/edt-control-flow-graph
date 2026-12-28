@@ -19,17 +19,17 @@ import org.eclipse.core.runtime.CoreException;
 import org.junit.Test;
 
 import com._1c.g5.v8.dt.bsl.model.Method;
-import com.e1e.controlflowgraph.build.impl.processor.StatementProcessorImpl;
+import com.e1e.controlflowgraph.build.impl.processor.ElementProcessorImpl;
 import com.e1e.controlflowgraph.itests.internal.AbstractCfgBuildTest;
 import com.e1e.controlflowgraph.model.CfgEdgeType;
 import com.e1e.controlflowgraph.model.ControlFlowGraph;
 
 /**
- * The test for {@link StatementProcessorImpl}
+ * The test for {@link ElementProcessorImpl}
  * 
  * @author Artem Samohvalov
  */
-public class StatementProcessorImplTest
+public class ElementProcessorImplTest
     extends AbstractCfgBuildTest
 {
 

@@ -12,21 +12,23 @@
  *******************************************************************************/
 package com.e1e.controlflowgraph.build.impl.processor;
 
-import com._1c.g5.v8.dt.bsl.model.Statement;
-import com.e1e.controlflowgraph.build.ICfgStatementProcessor;
+import org.eclipse.emf.ecore.EObject;
+
+import com.e1e.controlflowgraph.build.ICfgElementProcessor;
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
 
 /**
+ * The processor for statement.
  * 
  * @author Artem Samohvalov
  */
-public class StatementProcessorImpl
-    implements ICfgStatementProcessor
+public class ElementProcessorImpl
+    implements ICfgElementProcessor<EObject>
 {
 
     @Override
-    public void process(Statement statement, CfgBuildContext context)
+    public void process(EObject element, CfgBuildContext context)
     {
-        context.addVertex(statement);
+        context.addVertex(element);
     }
 }

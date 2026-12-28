@@ -12,12 +12,17 @@
  *******************************************************************************/
 package com.e1e.controlflowgraph.itests.build.processor;
 
+import static org.junit.Assert.assertTrue;
+
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 import org.eclipse.core.runtime.CoreException;
+import org.eclipse.emf.ecore.EObject;
 import org.junit.Test;
 
+import com._1c.g5.v8.dt.bsl.model.IfPreprocessorStatement;
 import com._1c.g5.v8.dt.bsl.model.IfStatement;
 import com._1c.g5.v8.dt.bsl.model.Method;
 import com._1c.g5.v8.dt.bsl.model.Statement;
@@ -256,6 +261,68 @@ public class WhileStatementProcessorTest
         assertEdge(cfg, whileVertex, after, CfgEdgeType.FALSE_BRANCH);
         assertEdge(cfg, elseVertex, after, CfgEdgeType.DIRECT);
         assertEdge(cfg, after, cfg.getExit(), CfgEdgeType.DIRECT);
+    }
+
+    @Test
+    public void testPreprocessorInLoopBody() throws CoreException, IOException
+    {
+        String bsl = """
+            While A = 1 Do
+                #If Server Then
+                #EndIf
+                A = 2;
+            EndDo;
+            """;
+
+        loadProcedureCode(bsl);
+
+        Method method = getCommonMethod().get();
+        ControlFlowGraph cfg = controlFlowGraphBuilder.build(method);
+
+        WhileStatement loop = (WhileStatement)method.allStatements().get(0);
+        IfPreprocessorStatement preprocessor = (IfPreprocessorStatement)loop.getStatements().get(0);
+        EObject trailing = getElementsFromItem(preprocessor.getItemAfter()).get(0);
+
+        CfgVertex loopVertex = cfg.getVertex(loop).get();
+        CfgVertex preprocessorVertex = cfg.getVertex(preprocessor.getIfPart()).get();
+
+        Optional<CfgVertex> trailingVertex = cfg.getVertex(trailing);
+        assertTrue("Statement after #EndIf must be a vertex", trailingVertex.isPresent());
+
+        assertEdge(cfg, loopVertex, preprocessorVertex, CfgEdgeType.TRUE_BRANCH);
+        assertEdge(cfg, preprocessorVertex, trailingVertex.get(), CfgEdgeType.TRUE_BRANCH);
+        assertEdge(cfg, preprocessorVertex, trailingVertex.get(), CfgEdgeType.FALSE_BRANCH);
+        assertEdge(cfg, trailingVertex.get(), loopVertex, CfgEdgeType.JUMP);
+    }
+
+    @Test
+    public void testBreakInsidePreprocessorInLoopBody() throws CoreException, IOException
+    {
+        String bsl = """
+            While A = 1 Do
+                #If Server Then
+                    Break;
+                #EndIf
+            EndDo;
+            A = 2;
+            """;
+
+        loadProcedureCode(bsl);
+
+        Method method = getCommonMethod().get();
+        ControlFlowGraph cfg = controlFlowGraphBuilder.build(method);
+
+        WhileStatement loop = (WhileStatement)method.allStatements().get(0);
+        IfPreprocessorStatement preprocessor = (IfPreprocessorStatement)loop.getStatements().get(0);
+        Statement breakStatement = (Statement)getElementsFromItem(preprocessor.getIfPart().getItem()).get(0);
+        Statement afterLoop = method.allStatements().get(1);
+
+        CfgVertex preprocessorVertex = cfg.getVertex(preprocessor.getIfPart()).get();
+        CfgVertex breakVertex = cfg.getVertex(breakStatement).get();
+        CfgVertex afterLoopVertex = cfg.getVertex(afterLoop).get();
+
+        assertEdge(cfg, preprocessorVertex, breakVertex, CfgEdgeType.TRUE_BRANCH);
+        assertEdge(cfg, breakVertex, afterLoopVertex, CfgEdgeType.JUMP);
     }
 
     private List<Statement> getStatements(CfgVertex whileVertex)

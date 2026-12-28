@@ -14,15 +14,15 @@ package com.e1e.controlflowgraph.build.impl;
 
 import java.util.Collection;
 
-import com._1c.g5.v8.dt.bsl.model.DeclareStatement;
+import org.eclipse.emf.ecore.EObject;
+
 import com._1c.g5.v8.dt.bsl.model.EmptyStatement;
 import com._1c.g5.v8.dt.bsl.model.Method;
-import com._1c.g5.v8.dt.bsl.model.Statement;
-import com.e1e.controlflowgraph.build.DeclareStatementProcessor;
 import com.e1e.controlflowgraph.build.ICfgBlockProcessor;
-import com.e1e.controlflowgraph.build.IStatementProcessorRegistry;
-import com.e1e.controlflowgraph.build.ICfgStatementProcessor;
+import com.e1e.controlflowgraph.build.ICfgElementProcessor;
+import com.e1e.controlflowgraph.build.ICfgElementProcessorRegistry;
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
+import com.e1e.controlflowgraph.internal.BlockCollector;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 
@@ -35,14 +35,14 @@ import com.google.inject.Singleton;
 public class CfgBlockProcessorImpl
     implements ICfgBlockProcessor
 {
-    private final IStatementProcessorRegistry registry;
-    private final DeclareStatementProcessor declareProcessor;
+    private final ICfgElementProcessorRegistry registry;
+    private final BlockCollector blockCollector;
 
     @Inject
-    public CfgBlockProcessorImpl(IStatementProcessorRegistry registry, DeclareStatementProcessor declareProcessor)
+    public CfgBlockProcessorImpl(ICfgElementProcessorRegistry registry, BlockCollector blockCollector)
     {
         this.registry = registry;
-        this.declareProcessor = declareProcessor;
+        this.blockCollector = blockCollector;
     }
 
     @Override
@@ -51,22 +51,19 @@ public class CfgBlockProcessorImpl
         if (method == null)
             return;
 
-        for (DeclareStatement declaration : method.getDeclareStatements())
-            declareProcessor.process(declaration, context);
-
-        process(method.getStatements(), context);
+        process(blockCollector.collect(method), context);
     }
 
     @Override
-    public void process(Collection<? extends Statement> statements, CfgBuildContext context)
+    public void process(Collection<? extends EObject> elements, CfgBuildContext context)
     {
-        for (Statement statement : statements)
+        for (EObject element : elements)
         {
-            if (statement instanceof EmptyStatement)
+            if (element instanceof EmptyStatement)
                 continue;
 
-            ICfgStatementProcessor statementProcessor = registry.getProcessor(statement.getClass());
-            statementProcessor.process(statement, context);
+            ICfgElementProcessor<? super EObject> elementProcessor = registry.getProcessor(element);
+            elementProcessor.process(element, context);
         }
     }
 }
