@@ -21,7 +21,6 @@ import java.util.List;
 
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.emf.ecore.EObject;
-import org.junit.Ignore;
 import org.junit.Test;
 
 import com._1c.g5.v8.dt.bsl.model.IfStatement;
@@ -317,7 +316,6 @@ public class RegionPreprocessorProcessorTest
         assertEdge(cfg, afterVertex, cfg.getExit(), CfgEdgeType.DIRECT);
     }
 
-    @Ignore("Delete preprocessing is not implemented yet: RegionPreprocessorProcessor#isPreprocessorDeleteStart")
     @Test
     public void testDeletedRegionContentIsSkipped() throws CoreException, IOException
     {
@@ -353,7 +351,6 @@ public class RegionPreprocessorProcessorTest
         assertEdge(cfg, afterVertex, cfg.getExit(), CfgEdgeType.DIRECT);
     }
 
-    @Ignore("Delete preprocessing is not implemented yet: RegionPreprocessorProcessor#isPreprocessorDeleteStart")
     @Test
     public void testDeletedRegionWithSingleContent() throws CoreException, IOException
     {
@@ -363,7 +360,6 @@ public class RegionPreprocessorProcessorTest
             #EndDelete
             A = 2;
             """;
-
         loadProcedureCode(bsl);
 
         Method method = getCommonMethod().get();
@@ -381,6 +377,42 @@ public class RegionPreprocessorProcessorTest
 
         assertEdge(cfg, cfg.getEntry(), afterVertex, CfgEdgeType.DIRECT);
         assertEdge(cfg, afterVertex, cfg.getExit(), CfgEdgeType.DIRECT);
+    }
+
+    @Test
+    public void testRegionContainingDeleteIsNotSkipped() throws CoreException, IOException
+    {
+        String bsl = """
+            #Region Outer
+                A = 1;
+                #Delete
+                    A = 2;
+                #EndDelete
+                A = 3;
+            #EndRegion
+            """;
+
+        loadProcedureCode(bsl);
+
+        Method method = getCommonMethod().get();
+        ControlFlowGraph cfg = controlFlowGraphBuilder.build(method);
+
+        RegionPreprocessor outer = region(method);
+        List<EObject> outerContent = blockCollector.collectItem(outer.getItem());
+
+        EObject first = outerContent.get(0);
+        RegionPreprocessor deleted = (RegionPreprocessor)outerContent.get(1);
+        EObject last = outerContent.get(2);
+        EObject deletedBody = blockCollector.collectItem(deleted.getItem()).get(0);
+
+        CfgVertex firstVertex = cfg.getVertex(first).get();
+        CfgVertex lastVertex = cfg.getVertex(last).get();
+
+        assertTrue("The outer region must stay in the graph", cfg.getVertex(first).isPresent());
+        assertFalse("Nested delete content must be skipped", cfg.getVertex(deletedBody).isPresent());
+
+        assertEdge(cfg, firstVertex, lastVertex, CfgEdgeType.DIRECT);
+        assertEdge(cfg, lastVertex, cfg.getExit(), CfgEdgeType.DIRECT);
     }
 
     private RegionPreprocessor region(Method method)

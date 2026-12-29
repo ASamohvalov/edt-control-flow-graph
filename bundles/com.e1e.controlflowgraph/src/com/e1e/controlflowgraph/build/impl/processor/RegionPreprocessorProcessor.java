@@ -12,6 +12,10 @@
  *******************************************************************************/
 package com.e1e.controlflowgraph.build.impl.processor;
 
+import java.util.Set;
+
+import org.eclipse.xtext.RuleCall;
+import org.eclipse.xtext.TerminalRule;
 import org.eclipse.xtext.nodemodel.ILeafNode;
 import org.eclipse.xtext.nodemodel.INode;
 import org.eclipse.xtext.nodemodel.util.NodeModelUtils;
@@ -24,6 +28,7 @@ import com.e1e.controlflowgraph.build.ICfgElementProcessor;
 import com.e1e.controlflowgraph.build.context.CfgBuildContext;
 import com.e1e.controlflowgraph.internal.BlockCollector;
 import com.google.inject.Inject;
+import com.google.inject.Provider;
 import com.google.inject.Singleton;
 
 /**
@@ -35,11 +40,13 @@ import com.google.inject.Singleton;
 public class RegionPreprocessorProcessor
     implements ICfgElementProcessor<RegionPreprocessor>
 {
+    private static final Set<String> DELETE_START_RULES = Set.of("BEGIN_DELETE");
+
     private final BlockCollector blockCollector;
-    private final ICfgBlockProcessor blockProcessor;
+    private final Provider<ICfgBlockProcessor> blockProcessor;
 
     @Inject
-    public RegionPreprocessorProcessor(BlockCollector blockCollector, ICfgBlockProcessor blockProcessor)
+    public RegionPreprocessorProcessor(BlockCollector blockCollector, Provider<ICfgBlockProcessor> blockProcessor)
     {
         this.blockCollector = blockCollector;
         this.blockProcessor = blockProcessor;
@@ -48,26 +55,32 @@ public class RegionPreprocessorProcessor
     @Override
     public void process(RegionPreprocessor element, CfgBuildContext context)
     {
-        if (!(element instanceof RegionPreprocessorStatement || element instanceof RegionPreprocessorDeclareStatement))
+        if (!(element instanceof RegionPreprocessorStatement || element instanceof RegionPreprocessorDeclareStatement)
+            || isDelete(element))
             return;
 
-        INode node = NodeModelUtils.findActualNodeFor(element);
-        for (ILeafNode leafNode : node.getLeafNodes())
-        {
-            if (isPreprocessorDeleteStart(leafNode))
-                return;
-        }
-
-        blockProcessor.process(blockCollector.collectItem(element.getItem()), context);
+        blockProcessor.get().process(blockCollector.collectItem(element.getItem()), context);
     }
 
-    private boolean isPreprocessorDeleteStart(ILeafNode leafNode)
+    private boolean isDelete(RegionPreprocessor element)
     {
-        // TODO
-//    return leafNode.getGrammarElement() instanceof RuleCall
-//    && ((RuleCall)leafNode.getGrammarElement()).getRule() instanceof TerminalRule
-//    && preprocessorDeleteStartRuleNames
-//    .contains(((RuleCall)leafNode.getGrammarElement()).getRule().getName());
-        return false;
+        return DELETE_START_RULES.contains(getStartRuleName(element));
+    }
+
+    private String getStartRuleName(RegionPreprocessor element)
+    {
+        INode node = NodeModelUtils.findActualNodeFor(element);
+        if (node == null)
+            return "";
+
+        for (ILeafNode leaf : node.getLeafNodes())
+        {
+            if (leaf.getGrammarElement() instanceof RuleCall call && call.getRule() instanceof TerminalRule rule)
+                return rule.getName();
+
+            return "";
+        }
+
+        return "";
     }
 }
