@@ -176,6 +176,12 @@ public abstract class AbstractSingleModuleTestBase
             .findFirst();
     }
 
+    protected Method load(String bsl) throws CoreException, IOException
+    {
+        loadProcedureCode(bsl);
+        return getAndAssertCommonMethod();
+    }
+
     @Override
     protected boolean enableCleanUp()
     {

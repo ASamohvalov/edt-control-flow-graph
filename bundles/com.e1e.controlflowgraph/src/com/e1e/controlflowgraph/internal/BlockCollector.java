@@ -79,13 +79,13 @@ public class BlockCollector
 
         List<EObject> result = new ArrayList<>();
 
-        if (item instanceof PreprocessorItemStatements statements)
-        {
-            collectElements(statements.getStatements(), result);
-        }
         if (item instanceof PreprocessorItemDeclareStatement declarations)
         {
             collectElements(declarations.getDeclareStatements(), result);
+        }
+        if (item instanceof PreprocessorItemStatements statements)
+        {
+            collectElements(statements.getStatements(), result);
         }
 
         return result;

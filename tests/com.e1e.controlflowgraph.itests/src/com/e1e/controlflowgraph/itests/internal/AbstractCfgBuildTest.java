@@ -15,11 +15,9 @@ package com.e1e.controlflowgraph.itests.internal;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
-import org.eclipse.core.runtime.CoreException;
 import org.eclipse.emf.ecore.EObject;
 
 import com._1c.g5.v8.dt.bsl.model.IfStatement;
@@ -122,12 +120,6 @@ public abstract class AbstractCfgBuildTest
     protected <T extends LoopStatement> List<Statement> getLoopStatements(CfgVertex vertex)
     {
         return vertex.getElement(LoopStatement.class).get().getStatements();
-    }
-
-    protected Method load(String bsl) throws CoreException, IOException
-    {
-        loadProcedureCode(bsl);
-        return getAndAssertCommonMethod();
     }
 
     protected List<? extends EObject> getElementsFromItem(PreprocessorItem item)

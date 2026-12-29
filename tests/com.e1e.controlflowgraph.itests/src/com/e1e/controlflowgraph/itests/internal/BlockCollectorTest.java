@@ -12,12 +12,13 @@ import org.eclipse.core.runtime.CoreException;
 import org.eclipse.emf.ecore.EObject;
 import org.junit.Test;
 
-import com._1c.g5.v8.dt.bsl.model.Block;
 import com._1c.g5.v8.dt.bsl.model.DeclareStatement;
 import com._1c.g5.v8.dt.bsl.model.EmptyStatement;
+import com._1c.g5.v8.dt.bsl.model.Method;
 import com._1c.g5.v8.dt.bsl.model.Preprocessor;
 import com._1c.g5.v8.dt.bsl.model.PreprocessorItemDeclareStatement;
 import com._1c.g5.v8.dt.bsl.model.PreprocessorItemStatements;
+import com._1c.g5.v8.dt.bsl.model.RegionPreprocessor;
 import com._1c.g5.v8.dt.bsl.model.Statement;
 import com.e1e.controlflowgraph.internal.BlockCollector;
 import com.e1e.controlflowgraph.internal.CfgModule;
@@ -45,7 +46,7 @@ public class BlockCollectorTest
     @Test
     public void testPreprocessorBetweenStatements() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             A = 1;
             #If Server Then
                 B = 1;
@@ -59,7 +60,7 @@ public class BlockCollectorTest
     @Test
     public void testPreprocessorAtBlockStart() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             #If Server Then
                 B = 1;
             #EndIf
@@ -72,7 +73,7 @@ public class BlockCollectorTest
     @Test
     public void testPreprocessorWithElse() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             #If Server Then
                 A = 1;
             #Else
@@ -86,7 +87,7 @@ public class BlockCollectorTest
     @Test
     public void testStatementsInsidePreprocessorNotCollected() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             A = 1;
             #If Server Then
                 B = 1;
@@ -104,7 +105,7 @@ public class BlockCollectorTest
     @Test
     public void testNestedPreprocessorFirstLevelOnly() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             #If Server Then
                 #If Client Then
                     A = 1;
@@ -120,7 +121,7 @@ public class BlockCollectorTest
     @Test
     public void testPreprocessorNotDuplicated() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             A = 1;
             #If Server Then
                 B = 1;
@@ -139,7 +140,7 @@ public class BlockCollectorTest
     @Test
     public void testRegionStatementsCollected() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             #Region Test
             A = 1;
             #EndRegion
@@ -154,7 +155,7 @@ public class BlockCollectorTest
     @Test
     public void testEmptyBlock() throws CoreException, IOException
     {
-        Block block = load("");
+        Method block = load("");
 
         assertTrue(meaningful(blockCollector.collect(block)).isEmpty());
     }
@@ -162,7 +163,7 @@ public class BlockCollectorTest
     @Test
     public void testSingleStatement() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             A = 1;
             """);
 
@@ -172,7 +173,7 @@ public class BlockCollectorTest
     @Test
     public void testThreeStatements() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             A = 1;
             A = 2;
             A = 3;
@@ -184,7 +185,7 @@ public class BlockCollectorTest
     @Test
     public void testStatementsOrderPreserved() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             A = 1;
             A = 2;
             A = 3;
@@ -203,7 +204,7 @@ public class BlockCollectorTest
     @Test
     public void testIfStatementCollected() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             If A = 1 Then
                 A = 2;
             Else
@@ -217,7 +218,7 @@ public class BlockCollectorTest
     @Test
     public void testWhileStatementCollected() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             While True Do
                 A = 1;
                 A = 2;
@@ -230,7 +231,7 @@ public class BlockCollectorTest
     @Test
     public void testForStatementCollected() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             For Counter = 1 To 10 Do
                 A = 1;
             EndDo;
@@ -242,7 +243,7 @@ public class BlockCollectorTest
     @Test
     public void testForEachStatementCollected() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             For Each Item In Array Do
                 A = 1;
             EndDo;
@@ -254,7 +255,7 @@ public class BlockCollectorTest
     @Test
     public void testTryExceptStatementCollected() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             Try
                 A = 1;
             Except
@@ -268,7 +269,7 @@ public class BlockCollectorTest
     @Test
     public void testReturnStatementCollected() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             Return;
             """);
 
@@ -278,7 +279,7 @@ public class BlockCollectorTest
     @Test
     public void testBreakContinueInLoopNotCollected() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             While True Do
                 Break;
                 Continue;
@@ -291,7 +292,7 @@ public class BlockCollectorTest
     @Test
     public void testSingleDeclaration() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             Var A;
             """);
 
@@ -305,7 +306,7 @@ public class BlockCollectorTest
     @Test
     public void testMultipleVariablesInOneDeclaration() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             Var A, B, C;
             """);
 
@@ -319,7 +320,7 @@ public class BlockCollectorTest
     @Test
     public void testSeveralDeclarations() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             Var A;
             Var B;
             """);
@@ -335,7 +336,7 @@ public class BlockCollectorTest
     @Test
     public void testDeclarationGoesBeforeStatements() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             Var A;
             B = 1;
             """);
@@ -350,7 +351,7 @@ public class BlockCollectorTest
     @Test
     public void testSizeMatchesModelWithoutPreprocessors() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             Var A;
             A = 1;
             If A = 2 Then
@@ -366,7 +367,7 @@ public class BlockCollectorTest
     @Test
     public void testNoDuplicates() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             Var A;
             A = 1;
             A = 2;
@@ -383,7 +384,7 @@ public class BlockCollectorTest
     @Test
     public void testDeletePreprocessor() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             A = 1;
             #Delete
             B = 1;
@@ -403,7 +404,7 @@ public class BlockCollectorTest
     @Test
     public void testInsertPreprocessor() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             A = 1;
             #Insert
             B = 1;
@@ -423,7 +424,7 @@ public class BlockCollectorTest
     @Test
     public void testManyMixedStatements() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             Var A;
             A = 1;
             If A = 2 Then
@@ -459,7 +460,7 @@ public class BlockCollectorTest
     @Test
     public void testManyPreprocessorsBetweenStatements() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             A = 1;
             #If Server Then
                 B = 1;
@@ -482,7 +483,7 @@ public class BlockCollectorTest
     @Test
     public void testManyStatementsInOrder() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             A = 1;
             A = 2;
             A = 3;
@@ -510,7 +511,7 @@ public class BlockCollectorTest
     @Test
     public void testPreprocessorItemAfterStatementsCollected() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             A = 1;
             #If Server Then
                 B = 1;
@@ -529,7 +530,7 @@ public class BlockCollectorTest
     @Test
     public void testPreprocessorAtEndOfBlock() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             A = 1;
             #If Server Then
                 B = 1;
@@ -544,7 +545,7 @@ public class BlockCollectorTest
     @Test
     public void testPreprocessorWithoutFollowingStatements() throws CoreException, IOException
     {
-        Block block = load("""
+        Method block = load("""
             #If Server Then
                 A = 1;
             #EndIf
@@ -555,10 +556,26 @@ public class BlockCollectorTest
         assertEquals(1, collected.size());
     }
 
-    private Block load(String bsl) throws CoreException, IOException
+    @Test
+    public void testRegionItemCollectsStatementsAndDeclarations() throws CoreException, IOException
     {
-        loadProcedureCode(bsl);
-        return getAndAssertCommonMethod();
+        Method block = load("""
+            #Region Test
+                Var A;
+                A = 1;
+            #EndRegion
+            """);
+
+        List<EObject> collected = blockCollector.collect(block);
+
+        assertEquals("The region must be the only collected element", 1, collected.size());
+        assertTrue("Expected region, actually: " + collected.get(0).eClass().getName(),
+            collected.get(0) instanceof RegionPreprocessor);
+
+        List<EObject> content = blockCollector.collectItem(((RegionPreprocessor)collected.get(0)).getItem());
+
+        assertEquals("Declaration and statement inside the region", 2, content.size());
+        assertNames(content, "DeclareStatement", "SimpleStatement");
     }
 
     private static void assertNames(List<EObject> collected, String... expected)

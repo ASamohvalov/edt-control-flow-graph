@@ -75,6 +75,9 @@ public class RegionPreprocessorProcessor
 
         for (ILeafNode leaf : node.getLeafNodes())
         {
+            if (leaf.isHidden())
+                continue;
+
             if (leaf.getGrammarElement() instanceof RuleCall call && call.getRule() instanceof TerminalRule rule)
                 return rule.getName();
 
